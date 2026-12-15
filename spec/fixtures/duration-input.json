@@ -1,7 +1,7 @@
 {
   "$comment": [
     "時間入力欄（REQ-DUR-*）。",
-    "状態は表示文字列 HHhMMmSSs に | でカーソルを表す（例: 00h|10m00s = 値 001000・カーソル位置 2、00h10m00|s = 位置 6（右端））。",
+    "状態は表示文字列 HHhMMmSSs に、選択中の桁（ブロックカーソル）を [ ] で囲んで表す（例: 00h[1]0m00s = 値 001000・カーソル位置 2、00h00m0[0]s = 位置 5（右端））。",
     "editor: start の状態から keys を順に押した結果が expect になること。start を省略したケースは initial の規則（カーソル位置 2）で value から作る。",
     "keys のトークン: \"0\"〜\"9\"（最上段の数字キー）、\"Numpad0\"〜\"Numpad9\"、\"Left\"、\"Right\"、\"Backspace\"、\"Delete\"、\"Space\"、\"Paste\"（貼り付け操作）、その他の1文字（その文字のキー）。",
     "render: 値（6 桁）→ カーソルなしの表示文字列（正規化しない）。",
@@ -16,33 +16,33 @@
     { "req": "REQ-DUR-001", "value": "000000", "display": "00h00m00s" }
   ],
   "initial": [
-    { "req": "REQ-DUR-002", "value": "001000", "expect": "00h|10m00s" },
-    { "req": "REQ-DUR-002", "value": "123456", "expect": "12h|34m56s" }
+    {"req": "REQ-DUR-002", "value": "001000", "expect": "00h[1]0m00s"},
+    {"req": "REQ-DUR-002", "value": "123456", "expect": "12h[3]4m56s"}
   ],
   "editor": [
-    { "req": "REQ-DUR-003", "name": "上書きして右へ",           "start": "00h|05m30s", "keys": ["1"],                     "expect": "00h1|5m30s" },
-    { "req": "REQ-DUR-003", "name": "単位文字を飛び越える",     "start": "00h|00m00s", "keys": ["1", "2"],                "expect": "00h12m|00s" },
-    { "req": "REQ-DUR-003", "name": "最後の数字を打つと右端へ", "start": "00h|00m00s", "keys": ["1", "2", "3", "4"],      "expect": "00h12m34|s" },
-    { "req": "REQ-DUR-003", "name": "右端では最後の数字を上書きし続ける", "start": "00h00m00|s", "keys": ["9", "8", "7"], "expect": "00h00m07|s" },
-    { "req": "REQ-DUR-003", "name": "時から入力",               "start": "|00h00m00s", "keys": ["1", "2", "3"],           "expect": "12h3|0m00s" },
-    { "req": "REQ-DUR-003", "name": "上限まで入力",             "start": "|00h00m00s", "keys": ["9", "9", "9", "9", "9", "9"], "expect": "99h99m99|s" },
-    { "req": "REQ-DUR-003", "name": "テンキー",                 "start": "00h|00m00s", "keys": ["Numpad5", "Numpad0"],    "expect": "00h50m|00s" },
-    { "req": "REQ-DUR-003", "name": "全角数字は入力されない",   "start": "00h|10m00s", "keys": ["１"],                    "expect": "00h|10m00s" },
+    {"req": "REQ-DUR-003", "name": "上書きして右へ", "start": "00h[0]5m30s", "keys": ["1"], "expect": "00h1[5]m30s"},
+    {"req": "REQ-DUR-003", "name": "単位文字を飛び越える", "start": "00h[0]0m00s", "keys": ["1", "2"], "expect": "00h12m[0]0s"},
+    {"req": "REQ-DUR-003", "name": "最後の桁を打つとそこに留まる", "start": "00h[0]0m00s", "keys": ["1", "2", "3", "4"], "expect": "00h12m3[4]s"},
+    {"req": "REQ-DUR-003", "name": "右端では最後の桁を上書きし続ける", "start": "00h00m0[0]s", "keys": ["9", "8", "7"], "expect": "00h00m0[7]s"},
+    {"req": "REQ-DUR-003", "name": "時から入力", "start": "[0]0h00m00s", "keys": ["1", "2", "3"], "expect": "12h3[0]m00s"},
+    {"req": "REQ-DUR-003", "name": "上限まで入力", "start": "[0]0h00m00s", "keys": ["9", "9", "9", "9", "9", "9"], "expect": "99h99m9[9]s"},
+    {"req": "REQ-DUR-003", "name": "テンキー", "start": "00h[0]0m00s", "keys": ["Numpad5", "Numpad0"], "expect": "00h50m[0]0s"},
+    {"req": "REQ-DUR-003", "name": "全角数字は入力されない", "start": "00h[1]0m00s", "keys": ["１"], "expect": "00h[1]0m00s"},
 
-    { "req": "REQ-DUR-004", "name": "左へ移動、左端で止まる",   "start": "00h|05m30s", "keys": ["Left", "Left", "Left"],  "expect": "|00h05m30s" },
-    { "req": "REQ-DUR-004", "name": "単位文字を飛び越えて左へ", "start": "00h12m|34s", "keys": ["Left"],                  "expect": "00h1|2m34s" },
-    { "req": "REQ-DUR-004", "name": "← は数字を変えない",       "start": "00h1|2m34s", "keys": ["Left"],                  "expect": "00h|12m34s" },
-    { "req": "REQ-DUR-004", "name": "Backspace は左隣を 0 にして左へ", "start": "00h1|2m34s", "keys": ["Backspace"],       "expect": "00h|02m34s" },
-    { "req": "REQ-DUR-004", "name": "Backspace で単位文字を越える", "start": "00h12m|34s", "keys": ["Backspace"],          "expect": "00h1|0m34s" },
-    { "req": "REQ-DUR-004", "name": "Backspace で打った数字を取り消す", "start": "00h|00m00s", "keys": ["1", "2", "3", "4", "Backspace", "Backspace"], "expect": "00h12m|00s" },
-    { "req": "REQ-DUR-004", "name": "右端からの Backspace",     "start": "12h34m56|s", "keys": ["Backspace"],             "expect": "12h34m5|0s" },
-    { "req": "REQ-DUR-004", "name": "Backspace は左端では何もしない", "start": "|12h34m56s", "keys": ["Backspace"],       "expect": "|12h34m56s" },
-    { "req": "REQ-DUR-004", "name": "→ は右端で止まる",         "start": "00h00m0|0s", "keys": ["Right", "Right"],        "expect": "00h00m00|s" },
-    { "req": "REQ-DUR-004", "name": "右端から ←",               "start": "00h00m00|s", "keys": ["Left"],                  "expect": "00h00m0|0s" },
-    { "req": "REQ-DUR-004", "name": "右へ移動、右端で止まる",   "start": "|00h00m00s", "keys": ["Right", "Right", "Right", "Right", "Right", "Right", "Right"], "expect": "00h00m00|s" },
-    { "req": "REQ-DUR-004", "name": "移動と上書きの組み合わせ", "start": "00h|10m00s", "keys": ["Right", "Right", "3", "Backspace", "Backspace", "Backspace", "Backspace", "1"], "expect": "01h|00m00s" },
+    {"req": "REQ-DUR-004", "name": "左へ移動、左端で止まる", "start": "00h[0]5m30s", "keys": ["Left", "Left", "Left"], "expect": "[0]0h05m30s"},
+    {"req": "REQ-DUR-004", "name": "単位文字を飛び越えて左へ", "start": "00h12m[3]4s", "keys": ["Left"], "expect": "00h1[2]m34s"},
+    {"req": "REQ-DUR-004", "name": "← は数字を変えない", "start": "00h1[2]m34s", "keys": ["Left"], "expect": "00h[1]2m34s"},
+    {"req": "REQ-DUR-004", "name": "Backspace は選択中の桁を 0 にして左へ", "start": "00h1[2]m34s", "keys": ["Backspace"], "expect": "00h[1]0m34s"},
+    {"req": "REQ-DUR-004", "name": "Backspace で単位文字を越える", "start": "00h12m[3]4s", "keys": ["Backspace"], "expect": "00h1[2]m04s"},
+    {"req": "REQ-DUR-004", "name": "右端から Backspace で消していく", "start": "12h34m5[6]s", "keys": ["Backspace", "Backspace"], "expect": "12h3[4]m00s"},
+    {"req": "REQ-DUR-004", "name": "打った直後の Backspace は次の桁（選択中の桁）を消す", "start": "00h[0]0m00s", "keys": ["1", "2", "3", "Backspace"], "expect": "00h12m[3]0s"},
+    {"req": "REQ-DUR-004", "name": "Backspace は左端では桁を 0 にするだけ", "start": "[1]2h34m56s", "keys": ["Backspace"], "expect": "[0]2h34m56s"},
+    {"req": "REQ-DUR-004", "name": "Backspace を左端まで続ける", "start": "1[2]h34m56s", "keys": ["Backspace", "Backspace", "Backspace"], "expect": "[0]0h34m56s"},
+    {"req": "REQ-DUR-004", "name": "→ は右端で止まる", "start": "00h00m[0]0s", "keys": ["Right", "Right"], "expect": "00h00m0[0]s"},
+    {"req": "REQ-DUR-004", "name": "右へ移動、右端で止まる", "start": "[0]0h00m00s", "keys": ["Right", "Right", "Right", "Right", "Right", "Right", "Right"], "expect": "00h00m0[0]s"},
+    {"req": "REQ-DUR-004", "name": "移動と上書きの組み合わせ", "start": "00h[1]0m00s", "keys": ["Right", "Right", "3", "Backspace", "Backspace", "Backspace", "Backspace", "1"], "expect": "01h[0]0m00s"},
 
-    { "req": "REQ-DUR-005", "name": "その他のキーは無視",       "start": "00h|10m00s", "keys": ["a", ":", "-", "Delete", "Space", "Paste"], "expect": "00h|10m00s" }
+    {"req": "REQ-DUR-005", "name": "その他のキーは無視", "start": "00h[1]0m00s", "keys": ["a", ":", "-", "Delete", "Space", "Paste"], "expect": "00h[1]0m00s"}
   ],
   "evaluate": [
     { "req": "REQ-DUR-006", "value": "000000", "result": "invalid", "preview": "0:00" },
@@ -58,11 +58,11 @@
     { "req": "REQ-DUR-008", "value": "009999", "result": "ok", "hours": 0,  "minutes": 99, "seconds": 99, "totalSeconds": 6039,   "preview": "1:40:39" }
   ],
   "quickPresets": [
-    { "req": "REQ-DUR-007", "minutes": 1,  "start": "12h|34m56s", "expect": "00h|01m00s" },
-    { "req": "REQ-DUR-007", "minutes": 5,  "start": "00h00m00|s", "expect": "00h|05m00s" },
-    { "req": "REQ-DUR-007", "minutes": 10, "start": "|00h00m00s", "expect": "00h|10m00s" },
-    { "req": "REQ-DUR-007", "minutes": 15, "start": "00h|00m00s", "expect": "00h|15m00s" },
-    { "req": "REQ-DUR-007", "minutes": 30, "start": "00h|00m00s", "expect": "00h|30m00s" },
-    { "req": "REQ-DUR-007", "minutes": 60, "start": "00h|00m00s", "expect": "00h|60m00s" }
+    {"req": "REQ-DUR-007", "minutes": 1, "start": "12h[3]4m56s", "expect": "00h[0]1m00s"},
+    {"req": "REQ-DUR-007", "minutes": 5, "start": "00h00m0[0]s", "expect": "00h[0]5m00s"},
+    {"req": "REQ-DUR-007", "minutes": 10, "start": "[0]0h00m00s", "expect": "00h[1]0m00s"},
+    {"req": "REQ-DUR-007", "minutes": 15, "start": "00h[0]0m00s", "expect": "00h[1]5m00s"},
+    {"req": "REQ-DUR-007", "minutes": 30, "start": "00h[0]0m00s", "expect": "00h[3]0m00s"},
+    {"req": "REQ-DUR-007", "minutes": 60, "start": "00h[0]0m00s", "expect": "00h[6]0m00s"}
   ]
 }
