@@ -1,10 +1,83 @@
 {
-  "$comment": "タイムアップ通知の本文（REQ-NTF-002）。args は TimeUpMessage に埋め込む {0}=分, {1}=秒。message は言語ごとの完成文字列。",
+  "$comment": "タイムアップ通知の本文（REQ-NTF-002）。key は使う文言キー、args は埋め込む値。message は言語ごとの完成文字列。",
   "cases": [
-    { "req": "REQ-NTF-002", "totalSeconds": 600,  "args": [10, 0],  "message": { "en": "Time's up! 10 minutes 0 seconds have passed!", "ja": "時間です！10分0秒経過しました！" } },
-    { "req": "REQ-NTF-002", "totalSeconds": 90,   "args": [1, 30],  "message": { "en": "Time's up! 1 minutes 30 seconds have passed!", "ja": "時間です！1分30秒経過しました！" } },
-    { "req": "REQ-NTF-002", "totalSeconds": 159,  "args": [2, 39] },
-    { "req": "REQ-NTF-002", "totalSeconds": 5,    "args": [0, 5] },
-    { "req": "REQ-NTF-002", "totalSeconds": 3600, "args": [60, 0],  "message": { "zh-Hans": "时间到！已过 60 分钟 0 秒！", "zh-Hant": "時間到！已過 60 分鐘 0 秒！" } }
+    {
+      "req": "REQ-NTF-002",
+      "totalSeconds": 600,
+      "key": "TimeUpMessage",
+      "args": [
+        10,
+        0
+      ],
+      "message": {
+        "en": "Time's up! 10 minutes 0 seconds have passed!",
+        "ja": "時間です！10分0秒経過しました！"
+      }
+    },
+    {
+      "req": "REQ-NTF-002",
+      "totalSeconds": 159,
+      "key": "TimeUpMessage",
+      "args": [
+        2,
+        39
+      ]
+    },
+    {
+      "req": "REQ-NTF-002",
+      "totalSeconds": 5,
+      "key": "TimeUpMessage",
+      "args": [
+        0,
+        5
+      ]
+    },
+    {
+      "req": "REQ-NTF-002",
+      "totalSeconds": 3599,
+      "key": "TimeUpMessage",
+      "args": [
+        59,
+        59
+      ]
+    },
+    {
+      "req": "REQ-NTF-002",
+      "totalSeconds": 3600,
+      "key": "TimeUpMessageWithHours",
+      "args": [
+        1,
+        0,
+        0
+      ],
+      "message": {
+        "ja": "時間です！1時間0分0秒経過しました！",
+        "zh-Hans": "时间到！已过 1 小时 0 分钟 0 秒！"
+      }
+    },
+    {
+      "req": "REQ-NTF-002",
+      "totalSeconds": 5400,
+      "key": "TimeUpMessageWithHours",
+      "args": [
+        1,
+        30,
+        0
+      ],
+      "message": {
+        "en": "Time's up! 1 hours 30 minutes 0 seconds have passed!",
+        "zh-Hant": "時間到！已過 1 小時 30 分鐘 0 秒！"
+      }
+    },
+    {
+      "req": "REQ-NTF-002",
+      "totalSeconds": 362439,
+      "key": "TimeUpMessageWithHours",
+      "args": [
+        100,
+        40,
+        39
+      ]
+    }
   ]
 }

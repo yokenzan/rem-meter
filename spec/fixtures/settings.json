@@ -10,7 +10,7 @@
   "defaults": {
     "version": 1,
     "rememberLastSettings": true,
-    "last": { "durationInput": "1000", "position": "Right", "displayIndex": 0 },
+    "last": { "durationInput": "001000", "position": "Right", "displayIndex": 0 },
     "appearance": {
       "barThickness": 20,
       "lengthRatio": 0.8,
@@ -27,10 +27,10 @@
     { "req": "REQ-SET-002", "name": "ルートが配列", "content": "[]", "expect": {} },
     { "req": "REQ-SET-002", "name": "空オブジェクト", "content": "{}", "expect": {} },
     { "req": "REQ-SET-001", "name": "全項目を変更した正しいファイル",
-      "content": "{\"version\":1,\"rememberLastSettings\":false,\"last\":{\"durationInput\":\"1:30\",\"position\":\"Top\",\"displayIndex\":2},\"appearance\":{\"barThickness\":8,\"lengthRatio\":1.0,\"edgeMargin\":0,\"warningThreshold\":0.5,\"dangerThreshold\":0.9,\"blinkOnDanger\":false,\"colors\":{\"normal\":\"#112233\",\"warning\":\"#445566\",\"danger\":\"#778899\",\"paused\":\"#80AABBCC\"}}}",
+      "content": "{\"version\":1,\"rememberLastSettings\":false,\"last\":{\"durationInput\":\"000130\",\"position\":\"Top\",\"displayIndex\":2},\"appearance\":{\"barThickness\":8,\"lengthRatio\":1.0,\"edgeMargin\":0,\"warningThreshold\":0.5,\"dangerThreshold\":0.9,\"blinkOnDanger\":false,\"colors\":{\"normal\":\"#112233\",\"warning\":\"#445566\",\"danger\":\"#778899\",\"paused\":\"#80AABBCC\"}}}",
       "expect": {
         "rememberLastSettings": false,
-        "last": { "durationInput": "1:30", "position": "Top", "displayIndex": 2 },
+        "last": { "durationInput": "000130", "position": "Top", "displayIndex": 2 },
         "appearance": {
           "barThickness": 8, "lengthRatio": 1.0, "edgeMargin": 0, "warningThreshold": 0.5, "dangerThreshold": 0.9, "blinkOnDanger": false,
           "colors": { "normal": "#112233", "warning": "#445566", "danger": "#778899", "paused": "#80AABBCC" }
@@ -41,7 +41,12 @@
     { "req": "REQ-SET-002", "name": "一部の項目だけ", "content": "{\"rememberLastSettings\":false}", "expect": { "rememberLastSettings": false } },
     { "req": "REQ-SET-002", "name": "bool が文字列", "content": "{\"rememberLastSettings\":\"false\"}", "expect": {} },
     { "req": "REQ-SET-002", "name": "durationInput が数値", "content": "{\"last\":{\"durationInput\":130}}", "expect": {} },
-    { "req": "REQ-SET-002", "name": "durationInput は解釈せずそのまま", "content": "{\"last\":{\"durationInput\":\"abc\"}}", "expect": { "last": { "durationInput": "abc" } } },
+    { "req": "REQ-SET-002", "name": "durationInput 正規化しない（分・秒 60 以上もそのまま）", "content": "{\"last\":{\"durationInput\":\"009999\"}}", "expect": { "last": { "durationInput": "009999" } } },
+    { "req": "REQ-SET-002", "name": "durationInput 0 秒も保持（開始時に invalid）", "content": "{\"last\":{\"durationInput\":\"000000\"}}", "expect": { "last": { "durationInput": "000000" } } },
+    { "req": "REQ-SET-002", "name": "durationInput 旧形式（4 桁）は不可", "content": "{\"last\":{\"durationInput\":\"1000\"}}", "expect": {} },
+    { "req": "REQ-SET-002", "name": "durationInput 旧形式（M:S）は不可", "content": "{\"last\":{\"durationInput\":\"1:30\"}}", "expect": {} },
+    { "req": "REQ-SET-002", "name": "durationInput 7 桁は不可", "content": "{\"last\":{\"durationInput\":\"0010000\"}}", "expect": {} },
+    { "req": "REQ-SET-002", "name": "durationInput 全角数字は不可", "content": "{\"last\":{\"durationInput\":\"００１０００\"}}", "expect": {} },
     { "req": "REQ-SET-002", "name": "displayIndex 正常", "content": "{\"last\":{\"displayIndex\":3}}", "expect": { "last": { "displayIndex": 3 } } },
     { "req": "REQ-SET-002", "name": "displayIndex 負", "content": "{\"last\":{\"displayIndex\":-1}}", "expect": {} },
     { "req": "REQ-SET-002", "name": "displayIndex 小数", "content": "{\"last\":{\"displayIndex\":1.5}}", "expect": {} },
@@ -100,8 +105,8 @@
     { "req": "REQ-SET-005", "rememberLastSettings": true,  "event": "appearanceChanged",             "writesLast": false, "writesAppearance": true }
   ],
   "restoreOnStartup": [
-    { "req": "REQ-SET-003", "name": "記憶する",   "stored": { "rememberLastSettings": true,  "last": { "durationInput": "130", "position": "Top", "displayIndex": 1 } }, "shown": { "durationInput": "130",  "position": "Top",   "displayIndex": 1 } },
-    { "req": "REQ-SET-003", "name": "記憶しない", "stored": { "rememberLastSettings": false, "last": { "durationInput": "130", "position": "Top", "displayIndex": 1 } }, "shown": { "durationInput": "1000", "position": "Right", "displayIndex": "primary" } }
+    { "req": "REQ-SET-003", "name": "記憶する",   "stored": { "rememberLastSettings": true,  "last": { "durationInput": "000130", "position": "Top", "displayIndex": 1 } }, "shown": { "durationInput": "000130", "position": "Top",   "displayIndex": 1 } },
+    { "req": "REQ-SET-003", "name": "記憶しない", "stored": { "rememberLastSettings": false, "last": { "durationInput": "000130", "position": "Top", "displayIndex": 1 } }, "shown": { "durationInput": "001000", "position": "Right", "displayIndex": "primary" } }
   ],
   "validateAppearance": [
     { "req": "REQ-CFG-002", "name": "既定値は確定可", "appearance": {}, "valid": true, "errors": [] },

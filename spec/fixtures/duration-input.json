@@ -1,57 +1,62 @@
 {
-  "$comment": "時間入力の解釈（REQ-DUR-*）。result: ok | invalid | too_long。minutes/seconds は丸め後の値、preview は REQ-DUR-007 のプレビュー表示。",
-  "parse": [
-    { "req": "REQ-DUR-001", "input": "",            "result": "invalid",  "preview": "00:00" },
-    { "req": "REQ-DUR-001", "input": "abc",         "result": "invalid",  "preview": "00:00" },
-    { "req": "REQ-DUR-001", "input": "１３０",      "result": "invalid",  "preview": "00:00", "note": "全角数字は除去対象" },
-    { "req": "REQ-DUR-001", "input": "1a2",         "result": "ok", "minutes": 0, "seconds": 12, "totalSeconds": 12, "preview": "00:12" },
-    { "req": "REQ-DUR-001", "input": "-5",          "result": "ok", "minutes": 0, "seconds": 5,  "totalSeconds": 5,  "preview": "00:05" },
-    { "req": "REQ-DUR-001", "input": " 130 ",       "result": "ok", "minutes": 1, "seconds": 30, "totalSeconds": 90, "preview": "01:30" },
-    { "req": "REQ-DUR-001", "input": "1 30",        "result": "ok", "minutes": 1, "seconds": 30, "totalSeconds": 90, "preview": "01:30" },
+  "$comment": [
+    "時間入力欄（REQ-DUR-*）。",
+    "状態は表示文字列 HHhMMmSSs のカーソル位置の数字の直前に | を置いて表す（例: 00h|10m00s = 値 001000・カーソル位置 2）。",
+    "editor: start の状態から keys を順に押した結果が expect になること。start を省略したケースは initial の規則（カーソル位置 2）で value から作る。",
+    "keys のトークン: \"0\"〜\"9\"（最上段の数字キー）、\"Numpad0\"〜\"Numpad9\"、\"Left\"、\"Right\"、\"Backspace\"、\"Delete\"、\"Space\"、\"Paste\"（貼り付け操作）、その他の1文字（その文字のキー）。",
+    "render: 値（6 桁）→ カーソルなしの表示文字列（正規化しない）。",
+    "evaluate: 値（6 桁）→ 合計秒数・判定・プレビュー（REQ-DUR-006, REQ-DUR-008）。",
+    "quickPresets: クイック選択後の状態（REQ-DUR-007）。"
+  ],
+  "render": [
+    { "req": "REQ-DUR-001", "value": "001000", "display": "00h10m00s" },
+    { "req": "REQ-DUR-001", "value": "000199", "display": "00h01m99s" },
+    { "req": "REQ-DUR-001", "value": "006000", "display": "00h60m00s" },
+    { "req": "REQ-DUR-001", "value": "999999", "display": "99h99m99s" },
+    { "req": "REQ-DUR-001", "value": "000000", "display": "00h00m00s" }
+  ],
+  "initial": [
+    { "req": "REQ-DUR-002", "value": "001000", "expect": "00h|10m00s" },
+    { "req": "REQ-DUR-002", "value": "123456", "expect": "12h|34m56s" }
+  ],
+  "editor": [
+    { "req": "REQ-DUR-003", "name": "上書きして右へ",           "start": "00h|05m30s", "keys": ["1"],                     "expect": "00h1|5m30s" },
+    { "req": "REQ-DUR-003", "name": "単位文字を飛び越える",     "start": "00h|00m00s", "keys": ["1", "2"],                "expect": "00h12m|00s" },
+    { "req": "REQ-DUR-003", "name": "右端では上書きだけ",       "start": "00h|00m00s", "keys": ["1", "2", "3", "4"],      "expect": "00h12m3|4s" },
+    { "req": "REQ-DUR-003", "name": "右端で打ち続ける",         "start": "00h00m0|0s", "keys": ["9", "8", "7"],           "expect": "00h00m0|7s" },
+    { "req": "REQ-DUR-003", "name": "時から入力",               "start": "|00h00m00s", "keys": ["1", "2", "3"],           "expect": "12h3|0m00s" },
+    { "req": "REQ-DUR-003", "name": "上限まで入力",             "start": "|00h00m00s", "keys": ["9", "9", "9", "9", "9", "9"], "expect": "99h99m9|9s" },
+    { "req": "REQ-DUR-003", "name": "テンキー",                 "start": "00h|00m00s", "keys": ["Numpad5", "Numpad0"],    "expect": "00h50m|00s" },
+    { "req": "REQ-DUR-003", "name": "全角数字は入力されない",   "start": "00h|10m00s", "keys": ["１"],                    "expect": "00h|10m00s" },
 
-    { "req": "REQ-DUR-002", "input": "1:30",        "result": "ok", "minutes": 1,  "seconds": 30, "totalSeconds": 90,   "preview": "01:30" },
-    { "req": "REQ-DUR-002", "input": "0:75",        "result": "ok", "minutes": 0,  "seconds": 75, "totalSeconds": 75,   "preview": "01:15" },
-    { "req": "REQ-DUR-002", "input": "60:00",       "result": "ok", "minutes": 60, "seconds": 0,  "totalSeconds": 3600, "preview": "60:00" },
-    { "req": "REQ-DUR-002", "input": "1:30:15",     "result": "ok", "minutes": 1,  "seconds": 30, "totalSeconds": 90,   "preview": "01:30" },
-    { "req": "REQ-DUR-002", "input": ":30",         "result": "invalid", "preview": "00:00" },
-    { "req": "REQ-DUR-002", "input": "1:",          "result": "invalid", "preview": "00:00" },
-    { "req": "REQ-DUR-002", "input": "::",          "result": "invalid", "preview": "00:00" },
-    { "req": "REQ-DUR-002", "input": "1::30",       "result": "invalid", "preview": "00:00" },
-    { "req": "REQ-DUR-002", "input": "1:99999999999", "result": "invalid", "preview": "00:00", "note": "32bit 整数に収まらない" },
+    { "req": "REQ-DUR-004", "name": "左へ移動、左端で止まる",   "start": "00h|05m30s", "keys": ["Left", "Left", "Left"],  "expect": "|00h05m30s" },
+    { "req": "REQ-DUR-004", "name": "単位文字を飛び越えて左へ", "start": "00h12m|34s", "keys": ["Left"],                  "expect": "00h1|2m34s" },
+    { "req": "REQ-DUR-004", "name": "Backspace は消さずに左へ", "start": "00h1|2m34s", "keys": ["Backspace"],             "expect": "00h|12m34s" },
+    { "req": "REQ-DUR-004", "name": "Backspace も左端で止まる", "start": "|12h34m56s", "keys": ["Backspace"],             "expect": "|12h34m56s" },
+    { "req": "REQ-DUR-004", "name": "右へ移動、右端で止まる",   "start": "|00h00m00s", "keys": ["Right", "Right", "Right", "Right", "Right", "Right", "Right"], "expect": "00h00m0|0s" },
+    { "req": "REQ-DUR-004", "name": "移動と上書きの組み合わせ", "start": "00h|10m00s", "keys": ["Right", "Right", "3", "Backspace", "Backspace", "Backspace", "Backspace", "1"], "expect": "01h|10m30s" },
 
-    { "req": "REQ-DUR-003", "input": "5",           "result": "ok", "minutes": 0,  "seconds": 5,  "totalSeconds": 5,    "preview": "00:05" },
-    { "req": "REQ-DUR-003", "input": "05",          "result": "ok", "minutes": 0,  "seconds": 5,  "totalSeconds": 5,    "preview": "00:05" },
-    { "req": "REQ-DUR-003", "input": "99",          "result": "ok", "minutes": 0,  "seconds": 99, "totalSeconds": 99,   "preview": "01:39" },
-    { "req": "REQ-DUR-003", "input": "100",         "result": "ok", "minutes": 1,  "seconds": 0,  "totalSeconds": 60,   "preview": "01:00" },
-    { "req": "REQ-DUR-003", "input": "130",         "result": "ok", "minutes": 1,  "seconds": 30, "totalSeconds": 90,   "preview": "01:30" },
-    { "req": "REQ-DUR-003", "input": "0130",        "result": "ok", "minutes": 1,  "seconds": 30, "totalSeconds": 90,   "preview": "01:30" },
-    { "req": "REQ-DUR-003", "input": "199",         "result": "ok", "minutes": 1,  "seconds": 99, "totalSeconds": 159,  "preview": "02:39" },
-    { "req": "REQ-DUR-003", "input": "1000",        "result": "ok", "minutes": 10, "seconds": 0,  "totalSeconds": 600,  "preview": "10:00" },
-    { "req": "REQ-DUR-003", "input": "6000",        "result": "ok", "minutes": 60, "seconds": 0,  "totalSeconds": 3600, "preview": "60:00" },
-    { "req": "REQ-DUR-003", "input": "10000",       "result": "too_long", "minutes": 99, "seconds": 99, "totalSeconds": 6039, "preview": "100:39" },
-    { "req": "REQ-DUR-003", "input": "99999999999", "result": "invalid", "preview": "00:00", "note": "32bit 整数に収まらない" },
-
-    { "req": "REQ-DUR-004", "input": "5:100",       "result": "ok", "minutes": 5,  "seconds": 99, "totalSeconds": 399,  "preview": "06:39" },
-    { "req": "REQ-DUR-004", "input": "0:3600",      "result": "ok", "minutes": 0,  "seconds": 99, "totalSeconds": 99,   "preview": "01:39" },
-    { "req": "REQ-DUR-004", "input": "100:00",      "result": "too_long", "minutes": 99, "seconds": 99, "totalSeconds": 6039, "preview": "100:39" },
-
-    { "req": "REQ-DUR-005", "input": "0",           "result": "invalid", "preview": "00:00" },
-    { "req": "REQ-DUR-005", "input": "0:0",         "result": "invalid", "preview": "00:00" },
-    { "req": "REQ-DUR-005", "input": "0000",        "result": "invalid", "preview": "00:00" },
-
-    { "req": "REQ-DUR-006", "input": "6001",        "result": "too_long", "minutes": 60, "seconds": 1,  "totalSeconds": 3601, "preview": "60:01" },
-    { "req": "REQ-DUR-006", "input": "60:01",       "result": "too_long", "minutes": 60, "seconds": 1,  "totalSeconds": 3601, "preview": "60:01" },
-    { "req": "REQ-DUR-006", "input": "9999",        "result": "too_long", "minutes": 99, "seconds": 99, "totalSeconds": 6039, "preview": "100:39" },
-
-    { "req": "REQ-DUR-007", "input": "59",          "result": "ok", "minutes": 0, "seconds": 59, "totalSeconds": 59, "preview": "00:59" },
-    { "req": "REQ-DUR-007", "input": "060",         "result": "ok", "minutes": 0, "seconds": 60, "totalSeconds": 60, "preview": "01:00", "note": "値 60 は 2 桁以下扱いで 60 秒" }
+    { "req": "REQ-DUR-005", "name": "その他のキーは無視",       "start": "00h|10m00s", "keys": ["a", ":", "-", "Delete", "Space", "Paste"], "expect": "00h|10m00s" }
+  ],
+  "evaluate": [
+    { "req": "REQ-DUR-006", "value": "000000", "result": "invalid", "preview": "0:00" },
+    { "req": "REQ-DUR-006", "value": "000001", "result": "ok", "hours": 0,  "minutes": 0,  "seconds": 1,  "totalSeconds": 1,      "preview": "0:01" },
+    { "req": "REQ-DUR-006", "value": "001000", "result": "ok", "hours": 0,  "minutes": 10, "seconds": 0,  "totalSeconds": 600,    "preview": "10:00" },
+    { "req": "REQ-DUR-006", "value": "005959", "result": "ok", "hours": 0,  "minutes": 59, "seconds": 59, "totalSeconds": 3599,   "preview": "59:59" },
+    { "req": "REQ-DUR-006", "value": "010000", "result": "ok", "hours": 1,  "minutes": 0,  "seconds": 0,  "totalSeconds": 3600,   "preview": "1:00:00" },
+    { "req": "REQ-DUR-006", "value": "013000", "result": "ok", "hours": 1,  "minutes": 30, "seconds": 0,  "totalSeconds": 5400,   "preview": "1:30:00" },
+    { "req": "REQ-DUR-006", "value": "999999", "result": "ok", "hours": 99, "minutes": 99, "seconds": 99, "totalSeconds": 362439, "preview": "100:40:39" },
+    { "req": "REQ-DUR-008", "value": "000099", "result": "ok", "hours": 0,  "minutes": 0,  "seconds": 99, "totalSeconds": 99,     "preview": "1:39" },
+    { "req": "REQ-DUR-008", "value": "000199", "result": "ok", "hours": 0,  "minutes": 1,  "seconds": 99, "totalSeconds": 159,    "preview": "2:39" },
+    { "req": "REQ-DUR-008", "value": "006000", "result": "ok", "hours": 0,  "minutes": 60, "seconds": 0,  "totalSeconds": 3600,   "preview": "1:00:00" },
+    { "req": "REQ-DUR-008", "value": "009999", "result": "ok", "hours": 0,  "minutes": 99, "seconds": 99, "totalSeconds": 6039,   "preview": "1:40:39" }
   ],
   "quickPresets": [
-    { "req": "REQ-DUR-008", "minutes": 1,  "input": "0100" },
-    { "req": "REQ-DUR-008", "minutes": 5,  "input": "0500" },
-    { "req": "REQ-DUR-008", "minutes": 10, "input": "1000" },
-    { "req": "REQ-DUR-008", "minutes": 15, "input": "1500" },
-    { "req": "REQ-DUR-008", "minutes": 30, "input": "3000" },
-    { "req": "REQ-DUR-008", "minutes": 60, "input": "6000" }
+    { "req": "REQ-DUR-007", "minutes": 1,  "start": "12h|34m56s", "expect": "00h|01m00s" },
+    { "req": "REQ-DUR-007", "minutes": 5,  "start": "00h00m0|0s", "expect": "00h|05m00s" },
+    { "req": "REQ-DUR-007", "minutes": 10, "start": "|00h00m00s", "expect": "00h|10m00s" },
+    { "req": "REQ-DUR-007", "minutes": 15, "start": "00h|00m00s", "expect": "00h|15m00s" },
+    { "req": "REQ-DUR-007", "minutes": 30, "start": "00h|00m00s", "expect": "00h|30m00s" },
+    { "req": "REQ-DUR-007", "minutes": 60, "start": "00h|00m00s", "expect": "00h|60m00s" }
   ]
 }

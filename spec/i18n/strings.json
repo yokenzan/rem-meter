@@ -150,6 +150,12 @@
       "zh-Hans": "时间到！已过 {0} 分钟 {1} 秒！",
       "zh-Hant": "時間到！已過 {0} 分鐘 {1} 秒！"
     },
+    "TimeUpMessageWithHours": {
+      "en": "Time's up! {0} hours {1} minutes {2} seconds have passed!",
+      "ja": "時間です！{0}時間{1}分{2}秒経過しました！",
+      "zh-Hans": "时间到！已过 {0} 小时 {1} 分钟 {2} 秒！",
+      "zh-Hant": "時間到！已過 {0} 小時 {1} 分鐘 {2} 秒！"
+    },
     "ErrorTitle": {
       "en": "Error",
       "ja": "エラー",
@@ -161,12 +167,6 @@
       "ja": "時間を正しく設定してください。",
       "zh-Hans": "请正确设置时间。",
       "zh-Hant": "請正確設定時間。"
-    },
-    "ErrorDurationTooLong": {
-      "en": "The maximum timer duration is 60 minutes.",
-      "ja": "設定できる時間は最大60分です。",
-      "zh-Hans": "计时时长最多为 60 分钟。",
-      "zh-Hant": "計時時長最多為 60 分鐘。"
     },
     "ErrorDisplayTooSmall": {
       "en": "The selected display is too small (minimum 800x600).",

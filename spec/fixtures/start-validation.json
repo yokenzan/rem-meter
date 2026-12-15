@@ -1,12 +1,68 @@
 {
-  "$comment": "開始操作時の検証（REQ-DUR-009, REQ-DSP-006）。display は選択中ディスプレー全体の解像度（物理ピクセル）。複数該当する場合は error に最初の1件（時間 → ディスプレーの順）。error が null なら開始できる。",
+  "$comment": "開始操作時の検証（REQ-DUR-009, REQ-DSP-006）。durationInput は入力欄の値（6 桁）。display は選択中ディスプレー全体の解像度（物理ピクセル）。複数該当する場合は error に最初の1件（時間 → ディスプレーの順）。error が null なら開始できる。",
   "cases": [
-    { "req": "REQ-DSP-006", "durationInput": "1000", "display": { "width": 1920, "height": 1080 }, "error": null },
-    { "req": "REQ-DSP-006", "durationInput": "1000", "display": { "width": 800,  "height": 600 },  "error": null },
-    { "req": "REQ-DSP-006", "durationInput": "1000", "display": { "width": 799,  "height": 600 },  "error": "ErrorDisplayTooSmall" },
-    { "req": "REQ-DSP-006", "durationInput": "1000", "display": { "width": 800,  "height": 599 },  "error": "ErrorDisplayTooSmall" },
-    { "req": "REQ-DUR-009", "durationInput": "0",    "display": { "width": 1920, "height": 1080 }, "error": "ErrorInvalidDuration" },
-    { "req": "REQ-DUR-009", "durationInput": "6001", "display": { "width": 1920, "height": 1080 }, "error": "ErrorDurationTooLong" },
-    { "req": "REQ-DUR-009", "durationInput": "",     "display": { "width": 640,  "height": 480 },  "error": "ErrorInvalidDuration" }
+    {
+      "req": "REQ-DSP-006",
+      "durationInput": "001000",
+      "display": {
+        "width": 1920,
+        "height": 1080
+      },
+      "error": null
+    },
+    {
+      "req": "REQ-DSP-006",
+      "durationInput": "001000",
+      "display": {
+        "width": 800,
+        "height": 600
+      },
+      "error": null
+    },
+    {
+      "req": "REQ-DSP-006",
+      "durationInput": "001000",
+      "display": {
+        "width": 799,
+        "height": 600
+      },
+      "error": "ErrorDisplayTooSmall"
+    },
+    {
+      "req": "REQ-DSP-006",
+      "durationInput": "001000",
+      "display": {
+        "width": 800,
+        "height": 599
+      },
+      "error": "ErrorDisplayTooSmall"
+    },
+    {
+      "req": "REQ-DUR-009",
+      "durationInput": "000000",
+      "display": {
+        "width": 1920,
+        "height": 1080
+      },
+      "error": "ErrorInvalidDuration"
+    },
+    {
+      "req": "REQ-DUR-009",
+      "durationInput": "999999",
+      "display": {
+        "width": 1920,
+        "height": 1080
+      },
+      "error": null
+    },
+    {
+      "req": "REQ-DUR-009",
+      "durationInput": "000000",
+      "display": {
+        "width": 640,
+        "height": 480
+      },
+      "error": "ErrorInvalidDuration"
+    }
   ]
 }

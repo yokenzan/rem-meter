@@ -53,12 +53,24 @@
       "name": "更新が間引かれても残り時間はずれない",
       "req": ["REQ-TMR-002", "REQ-TMR-005"],
       "steps": [
-        { "t": 1000,   "action": "start", "total": 3600, "expect": { "display": "60:00" } },
+        { "t": 1000,   "action": "start", "total": 3600, "expect": { "display": "1:00:00" } },
+        { "t": 1000.5, "expect": { "remainingSeconds": 3600, "display": "1:00:00" } },
+        { "t": 1001,   "expect": { "remainingSeconds": 3599, "display": "59:59" } },
         { "t": 1060,   "expect": { "remainingSeconds": 3540, "display": "59:00" } },
         { "t": 4540,   "expect": { "remainingSeconds": 60,   "display": "1:00" } },
         { "t": 4545,   "expect": { "remainingSeconds": 55,   "display": "0:55" } },
         { "t": 4599.5, "expect": { "remainingSeconds": 1,    "display": "0:01" } },
         { "t": 9999,   "expect": { "state": "completed", "remainingSeconds": 0, "progress": 1.0, "completedEvents": 1 } }
+      ]
+    },
+    {
+      "name": "上限の長さ（99h99m99s）と時の表示",
+      "req": ["REQ-TMR-004", "REQ-TMR-005"],
+      "steps": [
+        { "t": 0,      "action": "start", "total": 362439, "expect": { "remainingSeconds": 362439, "display": "100:40:39" } },
+        { "t": 358839, "expect": { "remainingSeconds": 3600, "display": "1:00:00", "phase": "danger" } },
+        { "t": 358840, "expect": { "remainingSeconds": 3599, "display": "59:59" } },
+        { "t": 362439, "expect": { "state": "completed", "display": "0:00", "completedEvents": 1 } }
       ]
     },
     {
