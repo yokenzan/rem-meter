@@ -1,0 +1,57 @@
+{
+  "$comment": "時間入力の解釈（REQ-DUR-*）。result: ok | invalid | too_long。minutes/seconds は丸め後の値、preview は REQ-DUR-007 のプレビュー表示。",
+  "parse": [
+    { "req": "REQ-DUR-001", "input": "",            "result": "invalid",  "preview": "00:00" },
+    { "req": "REQ-DUR-001", "input": "abc",         "result": "invalid",  "preview": "00:00" },
+    { "req": "REQ-DUR-001", "input": "１３０",      "result": "invalid",  "preview": "00:00", "note": "全角数字は除去対象" },
+    { "req": "REQ-DUR-001", "input": "1a2",         "result": "ok", "minutes": 0, "seconds": 12, "totalSeconds": 12, "preview": "00:12" },
+    { "req": "REQ-DUR-001", "input": "-5",          "result": "ok", "minutes": 0, "seconds": 5,  "totalSeconds": 5,  "preview": "00:05" },
+    { "req": "REQ-DUR-001", "input": " 130 ",       "result": "ok", "minutes": 1, "seconds": 30, "totalSeconds": 90, "preview": "01:30" },
+    { "req": "REQ-DUR-001", "input": "1 30",        "result": "ok", "minutes": 1, "seconds": 30, "totalSeconds": 90, "preview": "01:30" },
+
+    { "req": "REQ-DUR-002", "input": "1:30",        "result": "ok", "minutes": 1,  "seconds": 30, "totalSeconds": 90,   "preview": "01:30" },
+    { "req": "REQ-DUR-002", "input": "0:75",        "result": "ok", "minutes": 0,  "seconds": 75, "totalSeconds": 75,   "preview": "01:15" },
+    { "req": "REQ-DUR-002", "input": "60:00",       "result": "ok", "minutes": 60, "seconds": 0,  "totalSeconds": 3600, "preview": "60:00" },
+    { "req": "REQ-DUR-002", "input": "1:30:15",     "result": "ok", "minutes": 1,  "seconds": 30, "totalSeconds": 90,   "preview": "01:30" },
+    { "req": "REQ-DUR-002", "input": ":30",         "result": "invalid", "preview": "00:00" },
+    { "req": "REQ-DUR-002", "input": "1:",          "result": "invalid", "preview": "00:00" },
+    { "req": "REQ-DUR-002", "input": "::",          "result": "invalid", "preview": "00:00" },
+    { "req": "REQ-DUR-002", "input": "1::30",       "result": "invalid", "preview": "00:00" },
+    { "req": "REQ-DUR-002", "input": "1:99999999999", "result": "invalid", "preview": "00:00", "note": "32bit 整数に収まらない" },
+
+    { "req": "REQ-DUR-003", "input": "5",           "result": "ok", "minutes": 0,  "seconds": 5,  "totalSeconds": 5,    "preview": "00:05" },
+    { "req": "REQ-DUR-003", "input": "05",          "result": "ok", "minutes": 0,  "seconds": 5,  "totalSeconds": 5,    "preview": "00:05" },
+    { "req": "REQ-DUR-003", "input": "99",          "result": "ok", "minutes": 0,  "seconds": 99, "totalSeconds": 99,   "preview": "01:39" },
+    { "req": "REQ-DUR-003", "input": "100",         "result": "ok", "minutes": 1,  "seconds": 0,  "totalSeconds": 60,   "preview": "01:00" },
+    { "req": "REQ-DUR-003", "input": "130",         "result": "ok", "minutes": 1,  "seconds": 30, "totalSeconds": 90,   "preview": "01:30" },
+    { "req": "REQ-DUR-003", "input": "0130",        "result": "ok", "minutes": 1,  "seconds": 30, "totalSeconds": 90,   "preview": "01:30" },
+    { "req": "REQ-DUR-003", "input": "199",         "result": "ok", "minutes": 1,  "seconds": 99, "totalSeconds": 159,  "preview": "02:39" },
+    { "req": "REQ-DUR-003", "input": "1000",        "result": "ok", "minutes": 10, "seconds": 0,  "totalSeconds": 600,  "preview": "10:00" },
+    { "req": "REQ-DUR-003", "input": "6000",        "result": "ok", "minutes": 60, "seconds": 0,  "totalSeconds": 3600, "preview": "60:00" },
+    { "req": "REQ-DUR-003", "input": "10000",       "result": "too_long", "minutes": 99, "seconds": 99, "totalSeconds": 6039, "preview": "100:39" },
+    { "req": "REQ-DUR-003", "input": "99999999999", "result": "invalid", "preview": "00:00", "note": "32bit 整数に収まらない" },
+
+    { "req": "REQ-DUR-004", "input": "5:100",       "result": "ok", "minutes": 5,  "seconds": 99, "totalSeconds": 399,  "preview": "06:39" },
+    { "req": "REQ-DUR-004", "input": "0:3600",      "result": "ok", "minutes": 0,  "seconds": 99, "totalSeconds": 99,   "preview": "01:39" },
+    { "req": "REQ-DUR-004", "input": "100:00",      "result": "too_long", "minutes": 99, "seconds": 99, "totalSeconds": 6039, "preview": "100:39" },
+
+    { "req": "REQ-DUR-005", "input": "0",           "result": "invalid", "preview": "00:00" },
+    { "req": "REQ-DUR-005", "input": "0:0",         "result": "invalid", "preview": "00:00" },
+    { "req": "REQ-DUR-005", "input": "0000",        "result": "invalid", "preview": "00:00" },
+
+    { "req": "REQ-DUR-006", "input": "6001",        "result": "too_long", "minutes": 60, "seconds": 1,  "totalSeconds": 3601, "preview": "60:01" },
+    { "req": "REQ-DUR-006", "input": "60:01",       "result": "too_long", "minutes": 60, "seconds": 1,  "totalSeconds": 3601, "preview": "60:01" },
+    { "req": "REQ-DUR-006", "input": "9999",        "result": "too_long", "minutes": 99, "seconds": 99, "totalSeconds": 6039, "preview": "100:39" },
+
+    { "req": "REQ-DUR-007", "input": "59",          "result": "ok", "minutes": 0, "seconds": 59, "totalSeconds": 59, "preview": "00:59" },
+    { "req": "REQ-DUR-007", "input": "060",         "result": "ok", "minutes": 0, "seconds": 60, "totalSeconds": 60, "preview": "01:00", "note": "値 60 は 2 桁以下扱いで 60 秒" }
+  ],
+  "quickPresets": [
+    { "req": "REQ-DUR-008", "minutes": 1,  "input": "0100" },
+    { "req": "REQ-DUR-008", "minutes": 5,  "input": "0500" },
+    { "req": "REQ-DUR-008", "minutes": 10, "input": "1000" },
+    { "req": "REQ-DUR-008", "minutes": 15, "input": "1500" },
+    { "req": "REQ-DUR-008", "minutes": 30, "input": "3000" },
+    { "req": "REQ-DUR-008", "minutes": 60, "input": "6000" }
+  ]
+}

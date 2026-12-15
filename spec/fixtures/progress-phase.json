@@ -1,0 +1,17 @@
+{
+  "$comment": "経過率 → 表示段階の純粋関数（REQ-PHS-001）。thresholds が無いケースは既定値（warning 0.6, danger 0.8）。",
+  "cases": [
+    { "req": "REQ-PHS-001", "progress": 0.0,    "paused": false, "phase": "normal" },
+    { "req": "REQ-PHS-001", "progress": 0.5999, "paused": false, "phase": "normal" },
+    { "req": "REQ-PHS-001", "progress": 0.6,    "paused": false, "phase": "warning" },
+    { "req": "REQ-PHS-001", "progress": 0.7999, "paused": false, "phase": "warning" },
+    { "req": "REQ-PHS-001", "progress": 0.8,    "paused": false, "phase": "danger" },
+    { "req": "REQ-PHS-001", "progress": 1.0,    "paused": false, "phase": "danger" },
+    { "req": "REQ-PHS-001", "progress": 0.0,    "paused": true,  "phase": "paused" },
+    { "req": "REQ-PHS-001", "progress": 0.9,    "paused": true,  "phase": "paused" },
+    { "req": "REQ-CFG-002", "progress": 0.99,   "paused": false, "thresholds": { "warning": 0.5, "danger": 1.0 }, "phase": "warning" },
+    { "req": "REQ-CFG-002", "progress": 1.0,    "paused": false, "thresholds": { "warning": 0.5, "danger": 1.0 }, "phase": "danger" },
+    { "req": "REQ-CFG-002", "progress": 0.0,    "paused": false, "thresholds": { "warning": 0.01, "danger": 0.02 }, "phase": "normal" },
+    { "req": "REQ-CFG-002", "progress": 0.015,  "paused": false, "thresholds": { "warning": 0.01, "danger": 0.02 }, "phase": "warning" }
+  ]
+}

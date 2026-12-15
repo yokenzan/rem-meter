@@ -1,0 +1,131 @@
+{
+  "$comment": [
+    "時刻は2進で正確に表せる値（.5 など）を境界に用いる。浮動小数の丸めで境界判定が揺れないようにするため。",
+    "タイマーの状態遷移と時間計測（REQ-TMR-*, REQ-PHS-001）。",
+    "各シナリオは steps を順に実行する。t は注入する単調時計の時刻（秒、絶対値）。",
+    "action がある step はその時刻に操作を行い、その後 expect を検証する。action が無い step は時刻を進めて観測だけ行う。",
+    "action: start（total を伴う）| pause | resume | stop。",
+    "expect のキーは省略可（省略したものは検証しない）:",
+    "  state: idle | running | paused | completed | stopped",
+    "  remainingSeconds: REQ-TMR-004 の表示用残り秒数（整数）",
+    "  display: REQ-TMR-004 の表示文字列",
+    "  progress: REQ-TMR-006 の経過率（許容誤差 1e-9）",
+    "  phase: normal | warning | danger | paused（REQ-PHS-001）",
+    "  completedEvents: これまでに発生した完了通知の回数",
+    "thresholds が無いシナリオは既定値（warning 0.6, danger 0.8）を用いる。",
+    "完了判定は観測（時刻を進めた時点）で行われるものとし、途中の tick は発生させない。"
+  ],
+  "scenarios": [
+    {
+      "name": "通常の進行と段階の切り替わり",
+      "req": ["REQ-TMR-001", "REQ-TMR-004", "REQ-TMR-005", "REQ-TMR-006", "REQ-PHS-001"],
+      "steps": [
+        { "t": 0,     "expect": { "state": "idle", "completedEvents": 0 } },
+        { "t": 0,     "action": "start", "total": 10, "expect": { "state": "running", "remainingSeconds": 10, "display": "0:10", "progress": 0.0, "phase": "normal" } },
+        { "t": 0.5,   "expect": { "remainingSeconds": 10, "display": "0:10", "progress": 0.05, "phase": "normal" } },
+        { "t": 1,     "expect": { "remainingSeconds": 9,  "display": "0:09", "progress": 0.1 } },
+        { "t": 5.999, "expect": { "remainingSeconds": 5,  "progress": 0.5999, "phase": "normal" } },
+        { "t": 6,     "expect": { "remainingSeconds": 4,  "progress": 0.6,    "phase": "warning" } },
+        { "t": 7.999, "expect": { "remainingSeconds": 3,  "progress": 0.7999, "phase": "warning" } },
+        { "t": 8,     "expect": { "remainingSeconds": 2,  "progress": 0.8,    "phase": "danger" } },
+        { "t": 9.9,   "expect": { "remainingSeconds": 1,  "display": "0:01", "phase": "danger", "completedEvents": 0 } },
+        { "t": 10,    "expect": { "state": "completed", "remainingSeconds": 0, "display": "0:00", "progress": 1.0, "completedEvents": 1 } },
+        { "t": 11,    "expect": { "state": "completed", "remainingSeconds": 0, "progress": 1.0, "completedEvents": 1 } }
+      ]
+    },
+    {
+      "name": "一時停止中は経過時間が進まない（秒未満も保持）",
+      "req": ["REQ-TMR-002", "REQ-TMR-003", "REQ-PHS-001"],
+      "steps": [
+        { "t": 0,    "action": "start", "total": 60 },
+        { "t": 10.5, "action": "pause",  "expect": { "state": "paused", "remainingSeconds": 50, "phase": "paused" } },
+        { "t": 30,   "expect": { "state": "paused", "remainingSeconds": 50, "display": "0:50", "phase": "paused" } },
+        { "t": 30,   "action": "resume", "expect": { "state": "running", "remainingSeconds": 50, "phase": "normal" } },
+        { "t": 40,   "expect": { "remainingSeconds": 40, "display": "0:40", "phase": "normal" } },
+        { "t": 45.5, "action": "pause",  "expect": { "remainingSeconds": 34 } },
+        { "t": 50,   "action": "resume", "expect": { "remainingSeconds": 34 } },
+        { "t": 74,   "expect": { "remainingSeconds": 10, "phase": "danger" } },
+        { "t": 83.9, "expect": { "state": "running", "remainingSeconds": 1, "completedEvents": 0 } },
+        { "t": 84,   "expect": { "state": "completed", "remainingSeconds": 0, "completedEvents": 1 } }
+      ]
+    },
+    {
+      "name": "更新が間引かれても残り時間はずれない",
+      "req": ["REQ-TMR-002", "REQ-TMR-005"],
+      "steps": [
+        { "t": 1000,   "action": "start", "total": 3600, "expect": { "display": "60:00" } },
+        { "t": 1060,   "expect": { "remainingSeconds": 3540, "display": "59:00" } },
+        { "t": 4540,   "expect": { "remainingSeconds": 60,   "display": "1:00" } },
+        { "t": 4545,   "expect": { "remainingSeconds": 55,   "display": "0:55" } },
+        { "t": 4599.5, "expect": { "remainingSeconds": 1,    "display": "0:01" } },
+        { "t": 9999,   "expect": { "state": "completed", "remainingSeconds": 0, "progress": 1.0, "completedEvents": 1 } }
+      ]
+    },
+    {
+      "name": "長時間観測しなくても完了は一度だけ",
+      "req": ["REQ-TMR-005"],
+      "steps": [
+        { "t": 0,   "action": "start", "total": 3 },
+        { "t": 100, "expect": { "state": "completed", "completedEvents": 1 } },
+        { "t": 200, "expect": { "state": "completed", "completedEvents": 1 } }
+      ]
+    },
+    {
+      "name": "停止",
+      "req": ["REQ-TMR-001"],
+      "steps": [
+        { "t": 0,  "action": "start", "total": 30 },
+        { "t": 5,  "action": "stop", "expect": { "state": "stopped", "completedEvents": 0 } },
+        { "t": 40, "expect": { "state": "stopped", "completedEvents": 0 } }
+      ]
+    },
+    {
+      "name": "一時停止中の停止",
+      "req": ["REQ-TMR-001"],
+      "steps": [
+        { "t": 0,  "action": "start", "total": 30 },
+        { "t": 5,  "action": "pause" },
+        { "t": 50, "action": "stop", "expect": { "state": "stopped", "completedEvents": 0 } }
+      ]
+    },
+    {
+      "name": "遷移表にない操作は無視する",
+      "req": ["REQ-TMR-001"],
+      "steps": [
+        { "t": 0,  "action": "pause",  "expect": { "state": "idle" } },
+        { "t": 0,  "action": "resume", "expect": { "state": "idle" } },
+        { "t": 0,  "action": "stop",   "expect": { "state": "idle" } },
+        { "t": 0,  "action": "start", "total": 10, "expect": { "state": "running" } },
+        { "t": 1,  "action": "resume", "expect": { "state": "running", "remainingSeconds": 9 } },
+        { "t": 2,  "action": "start", "total": 100, "expect": { "state": "running", "remainingSeconds": 8, "progress": 0.2 } },
+        { "t": 3,  "action": "pause",  "expect": { "state": "paused" } },
+        { "t": 4,  "action": "pause",  "expect": { "state": "paused", "remainingSeconds": 7 } },
+        { "t": 5,  "action": "resume" },
+        { "t": 20, "expect": { "state": "completed", "completedEvents": 1 } },
+        { "t": 21, "action": "pause",  "expect": { "state": "completed" } },
+        { "t": 21, "action": "stop",   "expect": { "state": "completed", "completedEvents": 1 } }
+      ]
+    },
+    {
+      "name": "danger 中の一時停止と再開",
+      "req": ["REQ-PHS-001"],
+      "steps": [
+        { "t": 0,  "action": "start", "total": 10 },
+        { "t": 9,  "action": "pause",  "expect": { "phase": "paused" } },
+        { "t": 20, "action": "resume", "expect": { "phase": "danger", "remainingSeconds": 1 } }
+      ]
+    },
+    {
+      "name": "しきい値の変更",
+      "req": ["REQ-PHS-001", "REQ-CFG-002"],
+      "thresholds": { "warning": 0.5, "danger": 0.9 },
+      "steps": [
+        { "t": 0,      "action": "start", "total": 10 },
+        { "t": 4.999,  "expect": { "phase": "normal" } },
+        { "t": 5,      "expect": { "phase": "warning" } },
+        { "t": 8.9999, "expect": { "phase": "warning" } },
+        { "t": 9,      "expect": { "phase": "danger" } }
+      ]
+    }
+  ]
+}

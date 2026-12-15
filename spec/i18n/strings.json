@@ -1,0 +1,274 @@
+{
+  "$comment": [
+    "ユーザーに見える文字列の唯一の元データ（REQ-I18N-001, REQ-I18N-003）。",
+    "各プラットフォームの .resx / .xcstrings はここから生成する。直接編集しない。",
+    "埋め込み引数は {0} {1} ... の形式。"
+  ],
+  "languages": [
+    "en",
+    "ja",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "defaultLanguage": "en",
+  "strings": {
+    "AppTitle": {
+      "en": "RemMeter",
+      "ja": "残り目盛り | RemMeter",
+      "zh-Hans": "RemMeter",
+      "zh-Hant": "RemMeter"
+    },
+    "DisplayMonitor": {
+      "en": "Display Monitor: ",
+      "ja": "表示ディスプレー: ",
+      "zh-Hans": "显示器: ",
+      "zh-Hant": "顯示器: "
+    },
+    "DisplayLabel": {
+      "en": "Display {0} - {1}x{2}",
+      "ja": "ディスプレー {0} - {1}x{2}",
+      "zh-Hans": "显示器 {0} - {1}x{2}",
+      "zh-Hant": "顯示器 {0} - {1}x{2}"
+    },
+    "DisplayLabelPrimary": {
+      "en": "Display {0} (Primary) - {1}x{2}",
+      "ja": "ディスプレー {0} (主画面) - {1}x{2}",
+      "zh-Hans": "显示器 {0} (主屏) - {1}x{2}",
+      "zh-Hant": "顯示器 {0} (主螢幕) - {1}x{2}"
+    },
+    "Position": {
+      "en": "Position: ",
+      "ja": "配置位置: ",
+      "zh-Hans": "位置: ",
+      "zh-Hant": "位置: "
+    },
+    "PositionRight": {
+      "en": "Right edge",
+      "ja": "右端",
+      "zh-Hans": "右边",
+      "zh-Hant": "右邊"
+    },
+    "PositionLeft": {
+      "en": "Left edge",
+      "ja": "左端",
+      "zh-Hans": "左边",
+      "zh-Hant": "左邊"
+    },
+    "PositionTop": {
+      "en": "Top edge",
+      "ja": "上端",
+      "zh-Hans": "顶部",
+      "zh-Hant": "頂部"
+    },
+    "PositionBottom": {
+      "en": "Bottom edge",
+      "ja": "下端",
+      "zh-Hans": "底部",
+      "zh-Hant": "底部"
+    },
+    "QuickTimeLabel": {
+      "en": "{0}min",
+      "ja": "{0}分",
+      "zh-Hans": "{0}分钟",
+      "zh-Hant": "{0}分鐘"
+    },
+    "RememberMySettings": {
+      "en": "Remember my settings",
+      "ja": "設定を記憶する",
+      "zh-Hans": "记住我的设置",
+      "zh-Hant": "記住我的設定"
+    },
+    "Start": {
+      "en": "Start",
+      "ja": "開始",
+      "zh-Hans": "开始",
+      "zh-Hant": "開始"
+    },
+    "Pause": {
+      "en": "Pause",
+      "ja": "一時停止",
+      "zh-Hans": "暂停",
+      "zh-Hant": "暫停"
+    },
+    "Resume": {
+      "en": "Resume",
+      "ja": "再開",
+      "zh-Hans": "继续",
+      "zh-Hant": "繼續"
+    },
+    "Stop": {
+      "en": "Stop",
+      "ja": "停止",
+      "zh-Hans": "停止",
+      "zh-Hant": "停止"
+    },
+    "Move": {
+      "en": "Move",
+      "ja": "移動",
+      "zh-Hans": "移动",
+      "zh-Hant": "移動"
+    },
+    "MoveToTop": {
+      "en": "Move to top",
+      "ja": "上端へ移動",
+      "zh-Hans": "移至顶部",
+      "zh-Hant": "移至頂部"
+    },
+    "MoveToBottom": {
+      "en": "Move to bottom",
+      "ja": "下端へ移動",
+      "zh-Hans": "移至底部",
+      "zh-Hant": "移至底部"
+    },
+    "MoveToLeft": {
+      "en": "Move to left",
+      "ja": "左端へ移動",
+      "zh-Hans": "移至左侧",
+      "zh-Hant": "移至左側"
+    },
+    "MoveToRight": {
+      "en": "Move to right",
+      "ja": "右端へ移動",
+      "zh-Hans": "移至右侧",
+      "zh-Hant": "移至右側"
+    },
+    "CancelMove": {
+      "en": "Cancel",
+      "ja": "キャンセル",
+      "zh-Hans": "取消",
+      "zh-Hant": "取消"
+    },
+    "NotificationTitle": {
+      "en": "Timer",
+      "ja": "タイマー",
+      "zh-Hans": "计时器",
+      "zh-Hant": "計時器"
+    },
+    "TimeUpMessage": {
+      "en": "Time's up! {0} minutes {1} seconds have passed!",
+      "ja": "時間です！{0}分{1}秒経過しました！",
+      "zh-Hans": "时间到！已过 {0} 分钟 {1} 秒！",
+      "zh-Hant": "時間到！已過 {0} 分鐘 {1} 秒！"
+    },
+    "ErrorTitle": {
+      "en": "Error",
+      "ja": "エラー",
+      "zh-Hans": "错误",
+      "zh-Hant": "錯誤"
+    },
+    "ErrorInvalidDuration": {
+      "en": "Please set the time correctly.",
+      "ja": "時間を正しく設定してください。",
+      "zh-Hans": "请正确设置时间。",
+      "zh-Hant": "請正確設定時間。"
+    },
+    "ErrorDurationTooLong": {
+      "en": "The maximum timer duration is 60 minutes.",
+      "ja": "設定できる時間は最大60分です。",
+      "zh-Hans": "计时时长最多为 60 分钟。",
+      "zh-Hant": "計時時長最多為 60 分鐘。"
+    },
+    "ErrorDisplayTooSmall": {
+      "en": "The selected display is too small (minimum 800x600).",
+      "ja": "選択したディスプレーが小さすぎます（800x600 以上が必要です）。",
+      "zh-Hans": "所选显示器分辨率过小（至少需要 800x600）。",
+      "zh-Hant": "所選顯示器解析度過小（至少需要 800x600）。"
+    },
+    "ErrorThresholdOrder": {
+      "en": "The warning threshold must be lower than the danger threshold.",
+      "ja": "警告のしきい値は危険のしきい値より小さくしてください。",
+      "zh-Hans": "警告阈值必须小于危险阈值。",
+      "zh-Hant": "警告閾值必須小於危險閾值。"
+    },
+    "ErrorUnexpected": {
+      "en": "An error occurred: {0}",
+      "ja": "エラーが発生しました: {0}",
+      "zh-Hans": "发生错误: {0}",
+      "zh-Hant": "發生錯誤: {0}"
+    },
+    "AppearanceSettings": {
+      "en": "Appearance",
+      "ja": "外観設定",
+      "zh-Hans": "外观设置",
+      "zh-Hant": "外觀設定"
+    },
+    "BarThickness": {
+      "en": "Bar thickness",
+      "ja": "バーの太さ",
+      "zh-Hans": "进度条粗细",
+      "zh-Hant": "進度條粗細"
+    },
+    "LengthRatio": {
+      "en": "Bar length (% of screen)",
+      "ja": "バーの長さ（画面に対する %）",
+      "zh-Hans": "进度条长度（占屏幕 %）",
+      "zh-Hant": "進度條長度（佔螢幕 %）"
+    },
+    "EdgeMargin": {
+      "en": "Margin from screen edge",
+      "ja": "画面端からの余白",
+      "zh-Hans": "距屏幕边缘的间距",
+      "zh-Hant": "距螢幕邊緣的間距"
+    },
+    "WarningThreshold": {
+      "en": "Warning from (% elapsed)",
+      "ja": "警告に切り替える経過率（%）",
+      "zh-Hans": "警告阶段起点（已用 %）",
+      "zh-Hant": "警告階段起點（已用 %）"
+    },
+    "DangerThreshold": {
+      "en": "Danger from (% elapsed)",
+      "ja": "危険に切り替える経過率（%）",
+      "zh-Hans": "危险阶段起点（已用 %）",
+      "zh-Hant": "危險階段起點（已用 %）"
+    },
+    "ColorNormal": {
+      "en": "Normal color",
+      "ja": "通常時の色",
+      "zh-Hans": "正常颜色",
+      "zh-Hant": "正常顏色"
+    },
+    "ColorWarning": {
+      "en": "Warning color",
+      "ja": "警告時の色",
+      "zh-Hans": "警告颜色",
+      "zh-Hant": "警告顏色"
+    },
+    "ColorDanger": {
+      "en": "Danger color",
+      "ja": "危険時の色",
+      "zh-Hans": "危险颜色",
+      "zh-Hant": "危險顏色"
+    },
+    "ColorPaused": {
+      "en": "Paused color",
+      "ja": "一時停止中の色",
+      "zh-Hans": "暂停颜色",
+      "zh-Hant": "暫停顏色"
+    },
+    "BlinkOnDanger": {
+      "en": "Blink in danger phase",
+      "ja": "危険時に点滅する",
+      "zh-Hans": "危险阶段闪烁",
+      "zh-Hant": "危險階段閃爍"
+    },
+    "ResetToDefaults": {
+      "en": "Reset to defaults",
+      "ja": "既定値に戻す",
+      "zh-Hans": "恢复默认值",
+      "zh-Hant": "恢復預設值"
+    },
+    "Apply": {
+      "en": "Apply",
+      "ja": "適用",
+      "zh-Hans": "应用",
+      "zh-Hant": "套用"
+    },
+    "Cancel": {
+      "en": "Cancel",
+      "ja": "キャンセル",
+      "zh-Hans": "取消",
+      "zh-Hant": "取消"
+    }
+  }
+}

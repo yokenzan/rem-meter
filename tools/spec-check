@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""Check that the RemMeter specification, fixtures, i18n strings and
+platform test suites are consistent with each other.
+
+Usage:
+    tools/spec-check                       # check spec data; report platform coverage
+    tools/spec-check --require windows     # also fail if Windows tests miss a requirement
+    tools/spec-check --require windows,macos
+
+Checks (always fatal):
+  * every requirement heading in spec/specification.md has a unique ID and a
+    valid "検証:" (verification) line
+  * every fixture is valid JSON and only references known requirement IDs
+  * every requirement verified by "fixture" is referenced by at least one fixture case
+  * spec/i18n/strings.json has every language for every key, and the
+    placeholders ({0}, {1}, ...) of each translation match the default language
+  * error keys used in fixtures exist in strings.json
+
+Platform coverage (fatal only for platforms named in --require):
+  * "test" requirement: its ID appears in a test source file of the platform
+  * "fixture" requirement: a test source of the platform mentions the name of a
+    fixture file that references the requirement (i.e. the suite loads it)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SPEC = ROOT / "spec" / "specification.md"
+FIXTURES = ROOT / "spec" / "fixtures"
+STRINGS = ROOT / "spec" / "i18n" / "strings.json"
+
+METHODS = {"fixture", "test", "manual", "spec-check"}
+REQ_HEADING = re.compile(r"^###\s+(REQ-[A-Z0-9]+-\d{3})\s+(.+?)\s*$")
+REQ_ID = re.compile(r"\bREQ-[A-Z0-9]+-\d{3}\b")
+METHOD_LINE = re.compile(r"^-\s*検証:\s*(\S+)\s*$")
+PLACEHOLDER = re.compile(r"\{(\d+)\}")
+
+PLATFORMS = {
+    # name: (directory, test source suffixes)
+    "windows": ("windows", (".cs",)),
+    "macos": ("macos", (".swift",)),
+}
+
+
+@dataclass
+class Requirement:
+    id: str
+    title: str
+    method: str | None
+    line: int
+
+
+@dataclass
+class Report:
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    infos: list[str] = field(default_factory=list)
+
+    def error(self, msg: str) -> None:
+        self.errors.append(msg)
+
+    def warn(self, msg: str) -> None:
+        self.warnings.append(msg)
+
+    def info(self, msg: str) -> None:
+        self.infos.append(msg)
+
+
+def rel(path: Path) -> str:
+    return str(path.relative_to(ROOT))
+
+
+def parse_spec(report: Report) -> dict[str, Requirement]:
+    reqs: dict[str, Requirement] = {}
+    lines = SPEC.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        m = REQ_HEADING.match(line)
+        if not m:
+            continue
+        req_id, title = m.groups()
+        method = None
+        for nxt in lines[i + 1:]:
+            if not nxt.strip():
+                continue
+            mm = METHOD_LINE.match(nxt.strip())
+            method = mm.group(1) if mm else None
+            break
+        where = f"{rel(SPEC)}:{i + 1}"
+        if req_id in reqs:
+            report.error(f"{where}: duplicate requirement ID {req_id}")
+            continue
+        if method is None:
+            report.error(f"{where}: {req_id} has no '- 検証: <method>' line right after its heading")
+        elif method not in METHODS:
+            report.error(f"{where}: {req_id} has unknown verification method '{method}' (expected one of {sorted(METHODS)})")
+        reqs[req_id] = Requirement(req_id, title, method, i + 1)
+    if not reqs:
+        report.error(f"{rel(SPEC)}: no requirements found")
+    return reqs
+
+
+def collect_refs(node: object, out: list[str]) -> None:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "req":
+                if isinstance(value, str):
+                    out.append(value)
+                elif isinstance(value, list):
+                    out.extend(v for v in value if isinstance(v, str))
+            else:
+                collect_refs(value, out)
+    elif isinstance(node, list):
+        for item in node:
+            collect_refs(item, out)
+
+
+def collect_error_keys(node: object, out: set[str]) -> None:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "error" and isinstance(value, str):
+                out.add(value)
+            else:
+                collect_error_keys(value, out)
+    elif isinstance(node, list):
+        for item in node:
+            collect_error_keys(item, out)
+
+
+def check_fixtures(reqs: dict[str, Requirement], report: Report) -> tuple[dict[str, set[str]], set[str]]:
+    """Return (requirement ID -> fixture file names, error keys used)."""
+    by_req: dict[str, set[str]] = {}
+    error_keys: set[str] = set()
+    files = sorted(FIXTURES.glob("*.json"))
+    if not files:
+        report.error(f"{rel(FIXTURES)}: no fixture files")
+    for path in files:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            report.error(f"{rel(path)}: invalid JSON: {exc}")
+            continue
+        refs: list[str] = []
+        collect_refs(data, refs)
+        if not refs:
+            report.error(f"{rel(path)}: no case references a requirement ('req')")
+        for ref in refs:
+            if ref not in reqs:
+                report.error(f"{rel(path)}: references unknown requirement {ref}")
+                continue
+            by_req.setdefault(ref, set()).add(path.name)
+        collect_error_keys(data, error_keys)
+    for req in reqs.values():
+        if req.method == "fixture" and req.id not in by_req:
+            report.error(f"{rel(SPEC)}:{req.line}: {req.id} is verified by 'fixture' but no fixture case references it")
+    return by_req, error_keys
+
+
+def check_strings(error_keys: set[str], report: Report) -> None:
+    try:
+        data = json.loads(STRINGS.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        report.error(f"{rel(STRINGS)}: cannot read: {exc}")
+        return
+    languages = data.get("languages")
+    default = data.get("defaultLanguage")
+    strings = data.get("strings")
+    if not isinstance(languages, list) or not languages:
+        report.error(f"{rel(STRINGS)}: 'languages' must be a non-empty list")
+        return
+    if default not in languages:
+        report.error(f"{rel(STRINGS)}: 'defaultLanguage' must be one of 'languages'")
+        return
+    if not isinstance(strings, dict) or not strings:
+        report.error(f"{rel(STRINGS)}: 'strings' must be a non-empty object")
+        return
+    for key, translations in strings.items():
+        if not re.fullmatch(r"[A-Z][A-Za-z0-9]*", key):
+            report.error(f"{rel(STRINGS)}: key '{key}' must be PascalCase")
+        if not isinstance(translations, dict):
+            report.error(f"{rel(STRINGS)}: '{key}' must map languages to text")
+            continue
+        for lang in translations:
+            if lang not in languages:
+                report.error(f"{rel(STRINGS)}: '{key}' has unknown language '{lang}'")
+        base = translations.get(default)
+        base_ph = set(PLACEHOLDER.findall(base)) if isinstance(base, str) else set()
+        for lang in languages:
+            text = translations.get(lang)
+            if not isinstance(text, str) or not text.strip():
+                report.error(f"{rel(STRINGS)}: '{key}' is missing a '{lang}' translation")
+                continue
+            ph = set(PLACEHOLDER.findall(text))
+            if ph != base_ph:
+                report.error(
+                    f"{rel(STRINGS)}: '{key}' [{lang}] placeholders {sorted(ph)} differ from [{default}] {sorted(base_ph)}"
+                )
+    for key in sorted(error_keys):
+        if key not in strings:
+            report.error(f"{rel(FIXTURES)}: error key '{key}' used in fixtures is not defined in {rel(STRINGS)}")
+
+
+def test_sources(platform_dir: Path, suffixes: tuple[str, ...]) -> list[Path]:
+    result = []
+    for path in platform_dir.rglob("*"):
+        if not path.is_file() or path.suffix not in suffixes:
+            continue
+        parts = set(path.relative_to(platform_dir).parts)
+        if parts & {"bin", "obj", ".build", "DerivedData"}:
+            continue
+        if any("Tests" in part for part in path.relative_to(platform_dir).parts[:-1]):
+            result.append(path)
+    return result
+
+
+def check_platforms(
+    reqs: dict[str, Requirement],
+    fixtures_by_req: dict[str, set[str]],
+    required: set[str],
+    report: Report,
+) -> list[tuple[str, int, int, str]]:
+    rows = []
+    for name, (dirname, suffixes) in PLATFORMS.items():
+        platform_dir = ROOT / dirname
+        must = name in required
+        if not platform_dir.is_dir():
+            msg = f"{name}: '{dirname}/' does not exist yet - coverage not checked"
+            (report.error if must else report.info)(msg)
+            rows.append((name, 0, 0, "not implemented"))
+            continue
+        text = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in test_sources(platform_dir, suffixes))
+        mentioned = set(REQ_ID.findall(text))
+        for unknown in sorted(mentioned - reqs.keys()):
+            report.error(f"{name}: tests mention unknown requirement {unknown}")
+        target = [r for r in reqs.values() if r.method in {"fixture", "test"}]
+        missing = []
+        for req in target:
+            if req.method == "test":
+                ok = req.id in mentioned
+            else:
+                ok = any(fname in text for fname in fixtures_by_req.get(req.id, ()))
+            if not ok:
+                missing.append(req)
+        for req in missing:
+            how = "its ID in a test" if req.method == "test" else f"a test loading one of {sorted(fixtures_by_req.get(req.id, ()))}"
+            msg = f"{name}: {req.id} ({req.title}) is not covered - needs {how}"
+            (report.error if must else report.warn)(msg)
+        rows.append((name, len(target) - len(missing), len(target), "required" if must else "report only"))
+    return rows
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--require", default="", help="comma-separated platforms whose coverage must be complete (windows, macos)")
+    parser.add_argument("-q", "--quiet", action="store_true", help="do not list coverage warnings")
+    args = parser.parse_args()
+    required = {p.strip() for p in args.require.split(",") if p.strip()}
+    unknown = required - PLATFORMS.keys()
+    if unknown:
+        parser.error(f"unknown platform(s): {', '.join(sorted(unknown))}")
+
+    report = Report()
+    reqs = parse_spec(report)
+    fixtures_by_req, error_keys = check_fixtures(reqs, report)
+    check_strings(error_keys, report)
+    rows = check_platforms(reqs, fixtures_by_req, required, report)
+
+    counts: dict[str, int] = {}
+    for req in reqs.values():
+        counts[req.method or "?"] = counts.get(req.method or "?", 0) + 1
+    print(f"requirements: {len(reqs)} ({', '.join(f'{k} {v}' for k, v in sorted(counts.items()))})")
+    print(f"fixtures:     {len(list(FIXTURES.glob('*.json')))} files, {len(fixtures_by_req)} requirements referenced")
+    for name, covered, total, mode in rows:
+        print(f"{name + ':':13} {covered}/{total} automated requirements covered ({mode})")
+    for msg in report.infos:
+        print(f"info:  {msg}")
+    if not args.quiet:
+        for msg in report.warnings:
+            print(f"warn:  {msg}")
+    for msg in report.errors:
+        print(f"error: {msg}", file=sys.stderr)
+    if report.errors:
+        print(f"spec-check failed with {len(report.errors)} error(s)", file=sys.stderr)
+        return 1
+    print("spec-check passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

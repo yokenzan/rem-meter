@@ -1,0 +1,14 @@
+{
+  "$comment": [
+    "動作中の位置変更（REQ-MOV-*）。",
+    "options: 「移動」で選べる位置（順不同）。action: { \"select\": 位置 } または \"cancel\"。",
+    "expect.position: 変更後のバーの位置。expect.configSelection: 設定画面に戻ったときに選択されている位置。expect.savedLastPosition: 設定ファイルの last.position に書き出される値（null は書き出さない）。",
+    "timerUnaffected: 位置変更の前後で状態・残り時間が変わらないこと。"
+  ],
+  "cases": [
+    { "req": "REQ-MOV-001", "current": "Right",  "rememberLastSettings": true,  "options": ["Left", "Top", "Bottom"], "action": { "select": "Top" },  "expect": { "position": "Top",    "configSelection": "Top",    "savedLastPosition": "Top" }, "timerUnaffected": true },
+    { "req": "REQ-MOV-001", "current": "Bottom", "rememberLastSettings": true,  "options": ["Right", "Left", "Top"], "action": { "select": "Left" }, "expect": { "position": "Left",   "configSelection": "Left",   "savedLastPosition": "Left" }, "timerUnaffected": true },
+    { "req": "REQ-MOV-001", "current": "Left",   "rememberLastSettings": true,  "options": ["Right", "Top", "Bottom"], "action": "cancel",          "expect": { "position": "Left",   "configSelection": "Left",   "savedLastPosition": null }, "timerUnaffected": true },
+    { "req": "REQ-MOV-002", "current": "Right",  "rememberLastSettings": false, "options": ["Left", "Top", "Bottom"], "action": { "select": "Bottom" }, "expect": { "position": "Bottom", "configSelection": "Bottom", "savedLastPosition": null }, "timerUnaffected": true }
+  ]
+}

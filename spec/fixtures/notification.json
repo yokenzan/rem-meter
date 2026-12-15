@@ -1,0 +1,10 @@
+{
+  "$comment": "タイムアップ通知の本文（REQ-NTF-002）。args は TimeUpMessage に埋め込む {0}=分, {1}=秒。message は言語ごとの完成文字列。",
+  "cases": [
+    { "req": "REQ-NTF-002", "totalSeconds": 600,  "args": [10, 0],  "message": { "en": "Time's up! 10 minutes 0 seconds have passed!", "ja": "時間です！10分0秒経過しました！" } },
+    { "req": "REQ-NTF-002", "totalSeconds": 90,   "args": [1, 30],  "message": { "en": "Time's up! 1 minutes 30 seconds have passed!", "ja": "時間です！1分30秒経過しました！" } },
+    { "req": "REQ-NTF-002", "totalSeconds": 159,  "args": [2, 39] },
+    { "req": "REQ-NTF-002", "totalSeconds": 5,    "args": [0, 5] },
+    { "req": "REQ-NTF-002", "totalSeconds": 3600, "args": [60, 0],  "message": { "zh-Hans": "时间到！已过 60 分钟 0 秒！", "zh-Hant": "時間到！已過 60 分鐘 0 秒！" } }
+  ]
+}

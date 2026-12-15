@@ -1,0 +1,113 @@
+{
+  "$comment": [
+    "設定の読み込み補正・保存方針（REQ-SET-*, REQ-CFG-*）。",
+    "load: content はファイルの中身（null はファイルが無いことを表す）。expect は defaults に深くマージした結果が読み込み後の設定と一致すること。",
+    "  加えて、読み込み後の設定を保存して再度読み込んだ結果が同一であること（往復）も検証する。",
+    "savePolicy: 各事象で last を書き出すかどうか。書き出さない場合でも rememberLastSettings / appearance は保存してよい（ファイル上の last は以前の値のまま）。",
+    "validateAppearance: 外観設定画面で確定できるかどうか（REQ-CFG-002 の UI 拒否）。errors は不正な項目名の集合（順不同）。順序違反は thresholdOrder。appearance は defaults.appearance に深くマージしてから検証する。",
+    "restoreOnStartup: 起動時に設定画面へ表示する値。displayIndex が \"primary\" は主ディスプレーを選ぶことを表す。"
+  ],
+  "defaults": {
+    "version": 1,
+    "rememberLastSettings": true,
+    "last": { "durationInput": "1000", "position": "Right", "displayIndex": 0 },
+    "appearance": {
+      "barThickness": 20,
+      "lengthRatio": 0.8,
+      "edgeMargin": 10,
+      "warningThreshold": 0.6,
+      "dangerThreshold": 0.8,
+      "blinkOnDanger": true,
+      "colors": { "normal": "#4CAF50", "warning": "#FFA500", "danger": "#FF0000", "paused": "#483D8B" }
+    }
+  },
+  "load": [
+    { "req": "REQ-SET-002", "name": "ファイルが無い", "content": null, "expect": {} },
+    { "req": "REQ-SET-002", "name": "JSON として壊れている", "content": "{ not json", "expect": {} },
+    { "req": "REQ-SET-002", "name": "ルートが配列", "content": "[]", "expect": {} },
+    { "req": "REQ-SET-002", "name": "空オブジェクト", "content": "{}", "expect": {} },
+    { "req": "REQ-SET-001", "name": "全項目を変更した正しいファイル",
+      "content": "{\"version\":1,\"rememberLastSettings\":false,\"last\":{\"durationInput\":\"1:30\",\"position\":\"Top\",\"displayIndex\":2},\"appearance\":{\"barThickness\":8,\"lengthRatio\":1.0,\"edgeMargin\":0,\"warningThreshold\":0.5,\"dangerThreshold\":0.9,\"blinkOnDanger\":false,\"colors\":{\"normal\":\"#112233\",\"warning\":\"#445566\",\"danger\":\"#778899\",\"paused\":\"#80AABBCC\"}}}",
+      "expect": {
+        "rememberLastSettings": false,
+        "last": { "durationInput": "1:30", "position": "Top", "displayIndex": 2 },
+        "appearance": {
+          "barThickness": 8, "lengthRatio": 1.0, "edgeMargin": 0, "warningThreshold": 0.5, "dangerThreshold": 0.9, "blinkOnDanger": false,
+          "colors": { "normal": "#112233", "warning": "#445566", "danger": "#778899", "paused": "#80AABBCC" }
+        }
+      }
+    },
+    { "req": "REQ-SET-001", "name": "不明なキーは無視", "content": "{\"foo\":1,\"last\":{\"bar\":true,\"position\":\"Left\"}}", "expect": { "last": { "position": "Left" } } },
+    { "req": "REQ-SET-002", "name": "一部の項目だけ", "content": "{\"rememberLastSettings\":false}", "expect": { "rememberLastSettings": false } },
+    { "req": "REQ-SET-002", "name": "bool が文字列", "content": "{\"rememberLastSettings\":\"false\"}", "expect": {} },
+    { "req": "REQ-SET-002", "name": "durationInput が数値", "content": "{\"last\":{\"durationInput\":130}}", "expect": {} },
+    { "req": "REQ-SET-002", "name": "durationInput は解釈せずそのまま", "content": "{\"last\":{\"durationInput\":\"abc\"}}", "expect": { "last": { "durationInput": "abc" } } },
+    { "req": "REQ-SET-002", "name": "displayIndex 正常", "content": "{\"last\":{\"displayIndex\":3}}", "expect": { "last": { "displayIndex": 3 } } },
+    { "req": "REQ-SET-002", "name": "displayIndex 負", "content": "{\"last\":{\"displayIndex\":-1}}", "expect": {} },
+    { "req": "REQ-SET-002", "name": "displayIndex 小数", "content": "{\"last\":{\"displayIndex\":1.5}}", "expect": {} },
+    { "req": "REQ-SET-002", "name": "displayIndex 文字列", "content": "{\"last\":{\"displayIndex\":\"2\"}}", "expect": {} },
+
+    { "req": "REQ-SET-004", "name": "位置 小文字", "content": "{\"last\":{\"position\":\"bottom\"}}", "expect": { "last": { "position": "Bottom" } } },
+    { "req": "REQ-SET-004", "name": "位置 大文字", "content": "{\"last\":{\"position\":\"LEFT\"}}", "expect": { "last": { "position": "Left" } } },
+    { "req": "REQ-SET-004", "name": "位置 旧別名は不可", "content": "{\"last\":{\"position\":\"T\"}}", "expect": {} },
+    { "req": "REQ-SET-004", "name": "位置 旧ローカライズ名は不可", "content": "{\"last\":{\"position\":\"上端\"}}", "expect": {} },
+    { "req": "REQ-SET-004", "name": "位置 数値", "content": "{\"last\":{\"position\":2}}", "expect": {} },
+
+    { "req": "REQ-CFG-001", "name": "barThickness 下限", "content": "{\"appearance\":{\"barThickness\":4}}", "expect": { "appearance": { "barThickness": 4 } } },
+    { "req": "REQ-CFG-001", "name": "barThickness 下限未満", "content": "{\"appearance\":{\"barThickness\":3.9}}", "expect": {} },
+    { "req": "REQ-CFG-001", "name": "barThickness 上限", "content": "{\"appearance\":{\"barThickness\":100}}", "expect": { "appearance": { "barThickness": 100 } } },
+    { "req": "REQ-CFG-001", "name": "barThickness 上限超過", "content": "{\"appearance\":{\"barThickness\":101}}", "expect": {} },
+    { "req": "REQ-CFG-001", "name": "barThickness 小数可", "content": "{\"appearance\":{\"barThickness\":12.5}}", "expect": { "appearance": { "barThickness": 12.5 } } },
+    { "req": "REQ-CFG-001", "name": "barThickness 文字列", "content": "{\"appearance\":{\"barThickness\":\"30\"}}", "expect": {} },
+    { "req": "REQ-CFG-001", "name": "lengthRatio 下限", "content": "{\"appearance\":{\"lengthRatio\":0.1}}", "expect": { "appearance": { "lengthRatio": 0.1 } } },
+    { "req": "REQ-CFG-001", "name": "lengthRatio 下限未満", "content": "{\"appearance\":{\"lengthRatio\":0.05}}", "expect": {} },
+    { "req": "REQ-CFG-001", "name": "lengthRatio 上限超過", "content": "{\"appearance\":{\"lengthRatio\":1.01}}", "expect": {} },
+    { "req": "REQ-CFG-001", "name": "edgeMargin 0", "content": "{\"appearance\":{\"edgeMargin\":0}}", "expect": { "appearance": { "edgeMargin": 0 } } },
+    { "req": "REQ-CFG-001", "name": "edgeMargin 負", "content": "{\"appearance\":{\"edgeMargin\":-1}}", "expect": {} },
+    { "req": "REQ-CFG-001", "name": "edgeMargin 上限", "content": "{\"appearance\":{\"edgeMargin\":200}}", "expect": { "appearance": { "edgeMargin": 200 } } },
+    { "req": "REQ-CFG-001", "name": "edgeMargin 上限超過", "content": "{\"appearance\":{\"edgeMargin\":201}}", "expect": {} },
+
+    { "req": "REQ-CFG-002", "name": "しきい値 正常", "content": "{\"appearance\":{\"warningThreshold\":0.9,\"dangerThreshold\":0.95}}", "expect": { "appearance": { "warningThreshold": 0.9, "dangerThreshold": 0.95 } } },
+    { "req": "REQ-CFG-002", "name": "danger 1.0 は可", "content": "{\"appearance\":{\"dangerThreshold\":1.0}}", "expect": { "appearance": { "dangerThreshold": 1.0 } } },
+    { "req": "REQ-CFG-002", "name": "danger 1.0 超過", "content": "{\"appearance\":{\"dangerThreshold\":1.1}}", "expect": {} },
+    { "req": "REQ-CFG-002", "name": "warning 1.0 は不可（warning のみ既定値、danger 1.0 は残る）", "content": "{\"appearance\":{\"warningThreshold\":1.0,\"dangerThreshold\":1.0}}", "expect": { "appearance": { "dangerThreshold": 1.0 } } },
+    { "req": "REQ-CFG-002", "name": "warning 0 は不可（項目単位で既定値、その後の順序は満たす）", "content": "{\"appearance\":{\"warningThreshold\":0,\"dangerThreshold\":0.9}}", "expect": { "appearance": { "dangerThreshold": 0.9 } } },
+    { "req": "REQ-SET-002", "name": "順序違反は両方既定値", "content": "{\"appearance\":{\"warningThreshold\":0.95,\"dangerThreshold\":0.9}}", "expect": {} },
+    { "req": "REQ-SET-002", "name": "同値は順序違反", "content": "{\"appearance\":{\"warningThreshold\":0.7,\"dangerThreshold\":0.7}}", "expect": {} },
+    { "req": "REQ-SET-002", "name": "項目補正の結果として順序違反", "content": "{\"appearance\":{\"warningThreshold\":0,\"dangerThreshold\":0.5}}", "expect": {} },
+
+    { "req": "REQ-CFG-003", "name": "色 小文字は大文字に正規化", "content": "{\"appearance\":{\"colors\":{\"normal\":\"#abcdef\"}}}", "expect": { "appearance": { "colors": { "normal": "#ABCDEF" } } } },
+    { "req": "REQ-CFG-003", "name": "色 アルファ付き", "content": "{\"appearance\":{\"colors\":{\"danger\":\"#80ff0000\"}}}", "expect": { "appearance": { "colors": { "danger": "#80FF0000" } } } },
+    { "req": "REQ-CFG-003", "name": "色 名前は不可", "content": "{\"appearance\":{\"colors\":{\"normal\":\"red\"}}}", "expect": {} },
+    { "req": "REQ-CFG-003", "name": "色 3桁は不可", "content": "{\"appearance\":{\"colors\":{\"normal\":\"#FFF\"}}}", "expect": {} },
+    { "req": "REQ-CFG-003", "name": "色 16進以外", "content": "{\"appearance\":{\"colors\":{\"normal\":\"#GGGGGG\"}}}", "expect": {} },
+    { "req": "REQ-CFG-003", "name": "色 # なし", "content": "{\"appearance\":{\"colors\":{\"normal\":\"4CAF50\"}}}", "expect": {} },
+    { "req": "REQ-CFG-003", "name": "色 一部だけ不正", "content": "{\"appearance\":{\"colors\":{\"normal\":\"#000000\",\"paused\":\"blue\"}}}", "expect": { "appearance": { "colors": { "normal": "#000000" } } } },
+
+    { "req": "REQ-CFG-004", "name": "点滅 無効", "content": "{\"appearance\":{\"blinkOnDanger\":false}}", "expect": { "appearance": { "blinkOnDanger": false } } },
+    { "req": "REQ-CFG-004", "name": "点滅 文字列は不可", "content": "{\"appearance\":{\"blinkOnDanger\":\"no\"}}", "expect": {} }
+  ],
+  "savePolicy": [
+    { "req": "REQ-SET-003", "rememberLastSettings": true,  "event": "timerStarted",                  "writesLast": true },
+    { "req": "REQ-SET-003", "rememberLastSettings": true,  "event": "positionChangedWhileRunning",   "writesLast": true },
+    { "req": "REQ-SET-003", "rememberLastSettings": true,  "event": "configWindowClosing",           "writesLast": true },
+    { "req": "REQ-SET-003", "rememberLastSettings": false, "event": "timerStarted",                  "writesLast": false },
+    { "req": "REQ-SET-003", "rememberLastSettings": false, "event": "positionChangedWhileRunning",   "writesLast": false },
+    { "req": "REQ-SET-003", "rememberLastSettings": false, "event": "configWindowClosing",           "writesLast": false },
+    { "req": "REQ-SET-003", "rememberLastSettings": false, "event": "rememberToggled",               "writesLast": false, "writesRemember": true },
+    { "req": "REQ-SET-003", "rememberLastSettings": true,  "event": "rememberToggled",               "writesLast": false, "writesRemember": true },
+    { "req": "REQ-SET-005", "rememberLastSettings": false, "event": "appearanceChanged",             "writesLast": false, "writesAppearance": true },
+    { "req": "REQ-SET-005", "rememberLastSettings": true,  "event": "appearanceChanged",             "writesLast": false, "writesAppearance": true }
+  ],
+  "restoreOnStartup": [
+    { "req": "REQ-SET-003", "name": "記憶する",   "stored": { "rememberLastSettings": true,  "last": { "durationInput": "130", "position": "Top", "displayIndex": 1 } }, "shown": { "durationInput": "130",  "position": "Top",   "displayIndex": 1 } },
+    { "req": "REQ-SET-003", "name": "記憶しない", "stored": { "rememberLastSettings": false, "last": { "durationInput": "130", "position": "Top", "displayIndex": 1 } }, "shown": { "durationInput": "1000", "position": "Right", "displayIndex": "primary" } }
+  ],
+  "validateAppearance": [
+    { "req": "REQ-CFG-002", "name": "既定値は確定可", "appearance": {}, "valid": true, "errors": [] },
+    { "req": "REQ-CFG-002", "name": "順序違反", "appearance": { "warningThreshold": 0.8, "dangerThreshold": 0.6 }, "valid": false, "errors": ["thresholdOrder"] },
+    { "req": "REQ-CFG-002", "name": "同値", "appearance": { "warningThreshold": 0.7, "dangerThreshold": 0.7 }, "valid": false, "errors": ["thresholdOrder"] },
+    { "req": "REQ-CFG-001", "name": "範囲外が複数", "appearance": { "barThickness": 2, "edgeMargin": 500 }, "valid": false, "errors": ["barThickness", "edgeMargin"] },
+    { "req": "REQ-CFG-003", "name": "色が不正", "appearance": { "colors": { "warning": "orange" } }, "valid": false, "errors": ["colors.warning"] }
+  ]
+}
