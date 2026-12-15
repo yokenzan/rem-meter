@@ -16,7 +16,7 @@
 
 ## 設定画面（案）
 - 通常のウィンドウ（SwiftUI `Window`）。項目・順序は Windows 版と同じ。
-- 時間入力は桁編集の独自ビュー（`NSView` の `keyDown` で処理、`NSTextInputClient` を実装しないことで IME を無効化）。数字は 7 セグメント表示（REQ-DUR-010）。`spec/ui/seven-segment.json` の多角形を `NSBezierPath` に変換して描く。配色・反転カーソルは Windows 版の目安に準じるが、ダークモードでは配色を反転してよい。
+- 時間入力は桁編集の独自ビュー（`NSView` の `keyDown` で処理、`NSTextInputClient` を実装しないことで IME を無効化）。数字は 7 セグメント表示（REQ-DUR-010）。7 つのセグメントの多角形を定数で持ち、点灯するものを `NSBezierPath` で描く。配色・反転カーソルは Windows 版の目安に準じるが、ダークモードでは配色を反転してよい。
 - 外観設定は `Settings` シーン（⌘,）に置く。色は `ColorPicker`。
 - 案: メニューバーエクストラ（`MenuBarExtra`）からクイック開始・停止できるようにする（機能追加ではなく操作経路の追加。機能仕様の範囲内）。
 
