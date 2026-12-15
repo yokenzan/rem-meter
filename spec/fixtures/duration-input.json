@@ -6,7 +6,8 @@
     "keys のトークン: \"0\"〜\"9\"（最上段の数字キー）、\"Numpad0\"〜\"Numpad9\"、\"Left\"、\"Right\"、\"Backspace\"、\"Delete\"、\"Space\"、\"Paste\"（貼り付け操作）、その他の1文字（その文字のキー）。",
     "render: 値（6 桁）→ カーソルなしの表示文字列（正規化しない）。",
     "evaluate: 値（6 桁）→ 合計秒数・判定・プレビュー（REQ-DUR-006, REQ-DUR-008）。",
-    "quickPresets: クイック選択後の状態（REQ-DUR-007）。"
+    "quickPresets: クイック選択後の状態（REQ-DUR-007）。",
+    "segments: 数字 → 点灯する 7 セグメント（REQ-DUR-010。a=上, b=右上, c=右下, d=下, e=左下, f=左上, g=中央。文字はアルファベット順）。"
   ],
   "render": [
     { "req": "REQ-DUR-001", "value": "001000", "display": "00h10m00s" },
@@ -64,5 +65,17 @@
     {"req": "REQ-DUR-007", "minutes": 15, "start": "00h[0]0m00s", "expect": "00h[1]5m00s"},
     {"req": "REQ-DUR-007", "minutes": 30, "start": "00h[0]0m00s", "expect": "00h[3]0m00s"},
     {"req": "REQ-DUR-007", "minutes": 60, "start": "00h[0]0m00s", "expect": "00h[6]0m00s"}
+  ],
+  "segments": [
+    { "req": "REQ-DUR-010", "digit": "0", "segments": "abcdef" },
+    { "req": "REQ-DUR-010", "digit": "1", "segments": "bc" },
+    { "req": "REQ-DUR-010", "digit": "2", "segments": "abdeg" },
+    { "req": "REQ-DUR-010", "digit": "3", "segments": "abcdg" },
+    { "req": "REQ-DUR-010", "digit": "4", "segments": "bcfg" },
+    { "req": "REQ-DUR-010", "digit": "5", "segments": "acdfg" },
+    { "req": "REQ-DUR-010", "digit": "6", "segments": "acdefg" },
+    { "req": "REQ-DUR-010", "digit": "7", "segments": "abcf" },
+    { "req": "REQ-DUR-010", "digit": "8", "segments": "abcdefg" },
+    { "req": "REQ-DUR-010", "digit": "9", "segments": "abcdfg" }
   ]
 }
