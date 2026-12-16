@@ -38,15 +38,17 @@ public struct TimerEngine {
         public let phase: Phase
         public let didComplete: Bool
 
-        public var display: String {
-            let hours = remainingSeconds / 3600
-            let minutes = remainingSeconds / 60 % 60
-            let seconds = remainingSeconds % 60
-            if hours > 0 {
-                return String(format: "%d:%02d:%02d", hours, minutes, seconds)
-            }
-            return String(format: "%d:%02d", minutes, seconds)
+        public var display: String { TimerEngine.displayDuration(remainingSeconds) }
+    }
+
+    static func displayDuration(_ totalSeconds: Int) -> String {
+        let hours = totalSeconds / 3600
+        let minutes = totalSeconds / 60 % 60
+        let seconds = totalSeconds % 60
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
         }
+        return String(format: "%d:%02d", minutes, seconds)
     }
 
     private let now: () -> TimeInterval
