@@ -21,7 +21,8 @@ private final class PreviewModel: ObservableObject {
     let bar = TimerBarPanel()
     var engine = TimerEngine()
     @Published var snapshot: TimerEngine.Snapshot?
-    @Published var duration = 10
+    @Published var duration = DurationInput()
+    @Published var showsInvalidDuration = false
     @Published var position = BarPosition.right
 
     func togglePause() {
@@ -29,8 +30,13 @@ private final class PreviewModel: ObservableObject {
         case .running: snapshot = engine.update(.pause)
         case .paused: snapshot = engine.update(.resume)
         default:
+            guard duration.isValid else {
+                showsInvalidDuration = true
+                return
+            }
+            showsInvalidDuration = false
             engine = TimerEngine()
-            snapshot = engine.update(.start(totalSeconds: duration))
+            snapshot = engine.update(.start(totalSeconds: duration.totalSeconds))
         }
     }
 
@@ -47,17 +53,30 @@ private struct TimerPreview: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Stepper("Duration: \(model.duration) s", value: $model.duration, in: 1...3600)
-                .disabled(active)
+            DurationDisplay(text: model.duration.display(), input: $model.duration, editable: !active)
+                .frame(width: DurationDisplay.width(for: model.duration.display()), height: DurationDisplay.height)
+            HStack(spacing: 4) {
+                ForEach(DurationInput.presets, id: \.self) { minutes in
+                    Button(localized("QuickTimeLabel").replacingOccurrences(of: "{0}", with: String(minutes))) {
+                        model.duration.applyPreset(minutes: minutes)
+                    }
+                    .controlSize(.small)
+                }
+            }
+            .disabled(active)
             Picker("Bar position", selection: $model.position) {
                 ForEach(BarPosition.allCases, id: \.self) { position in
                     Text(position.rawValue).tag(position)
                 }
             }
-            Text(active || state == .completed ? model.snapshot?.display ?? "" : readyDisplay)
-                .font(.system(size: 48, design: .monospaced))
-                .monospacedDigit()
+            let display = active ? model.snapshot?.display ?? model.duration.preview : model.duration.preview
+            DurationDisplay(text: display)
+                .frame(width: DurationDisplay.width(for: "100:00:00"), height: DurationDisplay.height)
                 .accessibilityIdentifier("remainingTime")
+            if model.showsInvalidDuration {
+                Text(localized("ErrorInvalidDuration"))
+                    .foregroundStyle(.red)
+            }
             ProgressView(value: model.snapshot?.progress ?? 0)
                 .tint(progressColor)
             HStack {
@@ -71,6 +90,9 @@ private struct TimerPreview: View {
         }
         .padding(24)
         .frame(width: 320)
+        .onChange(of: model.duration) { _, _ in
+            if model.duration.isValid { model.showsInvalidDuration = false }
+        }
         .onChange(of: model.position) { _, _ in updateBar() }
         .onChange(of: state) { _, _ in updateBar() }
         .onDisappear { model.bar.hide() }
@@ -87,8 +109,8 @@ private struct TimerPreview: View {
         }
     }
 
-    private var readyDisplay: String {
-        String(format: "%d:%02d", model.duration / 60, model.duration % 60)
+    private func localized(_ key: String) -> String {
+        Bundle.module.localizedString(forKey: key, value: nil, table: nil)
     }
 
     private var progressColor: Color {

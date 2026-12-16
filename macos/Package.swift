@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "RemMeter",
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "RemMeterCore", targets: ["RemMeterCore"]),
@@ -10,7 +11,11 @@ let package = Package(
     ],
     targets: [
         .target(name: "RemMeterCore"),
-        .executableTarget(name: "RemMeterPreview", dependencies: ["RemMeterCore"]),
+        .executableTarget(
+            name: "RemMeterPreview",
+            dependencies: ["RemMeterCore"],
+            resources: [.process("Resources")]
+        ),
         .testTarget(name: "RemMeterCoreTests", dependencies: ["RemMeterCore"])
     ]
 )
