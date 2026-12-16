@@ -8,7 +8,8 @@
 - Swift 6、SwiftUI（設定画面）＋ AppKit（タイマーバー）。
 
 ## 技術検証（Phase 1 PoC）で確認すること
-- [ ] `NSPanel`（`.nonactivatingPanel`、`level = .statusBar` 以上、`collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]`）で、Keynote / PowerPoint のスライドショー（フルスクリーン Space）の上にバーが表示されるか（REQ-PLT-001）
+- [x] PowerPoint: `NSPanel`（`.nonactivatingPanel`、`level = .statusBar` 以上、`collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]`）でスライドショーの上にバーが表示されることを確認（REQ-PLT-001）
+- [ ] Keynote のスライドショー（フルスクリーン Space）でも同じパネルで確認する（REQ-PLT-001）
 - [ ] ミッションコントロール・Space 切替時にバーが付いてくるか
 - [ ] ホバー検出（`NSTrackingArea`）がフォーカスを奪わずに動くか（REQ-PLT-003）
 - [ ] `NSScreen.visibleFrame` を作業領域として、Retina／非 Retina 混在の複数ディスプレーで REQ-LAY-002 の配置になるか
