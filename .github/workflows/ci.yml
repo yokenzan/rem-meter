@@ -5,6 +5,16 @@ on:
     branches: [master]
 
 jobs:
+  spec-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check specification, fixtures and i18n strings
+        run: python3 tools/spec-check
+
   build-and-test:
     runs-on: ubuntu-latest
     defaults:

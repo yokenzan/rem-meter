@@ -1,0 +1,29 @@
+{
+  "$comment": [
+    "バーの矩形（REQ-LAY-001, REQ-LAY-002, REQ-CFG-001）。",
+    "座標は論理座標、原点は全画面座標系の左上・y 下向き（0.3 用語参照）。workArea は対象ディスプレーの作業領域。",
+    "appearance で省略した項目は既定値（barThickness 20, lengthRatio 0.8, edgeMargin 10）。",
+    "rect の比較は各成分 ±0.001 まで許容。"
+  ],
+  "cases": [
+    { "req": "REQ-LAY-002", "name": "FHD・下にタスクバー 40", "workArea": { "x": 0, "y": 0, "width": 1920, "height": 1040 }, "position": "Right",  "rect": { "x": 1890, "y": 104,  "width": 20,   "height": 832 } },
+    { "req": "REQ-LAY-002", "name": "FHD・下にタスクバー 40", "workArea": { "x": 0, "y": 0, "width": 1920, "height": 1040 }, "position": "Left",   "rect": { "x": 10,   "y": 104,  "width": 20,   "height": 832 } },
+    { "req": "REQ-LAY-002", "name": "FHD・下にタスクバー 40", "workArea": { "x": 0, "y": 0, "width": 1920, "height": 1040 }, "position": "Top",    "rect": { "x": 192,  "y": 10,   "width": 1536, "height": 20 } },
+    { "req": "REQ-LAY-002", "name": "FHD・下にタスクバー 40", "workArea": { "x": 0, "y": 0, "width": 1920, "height": 1040 }, "position": "Bottom", "rect": { "x": 192,  "y": 1010, "width": 1536, "height": 20 } },
+
+    { "req": "REQ-LAY-002", "name": "左上に負の座標を持つ副ディスプレー", "workArea": { "x": -1280, "y": -200, "width": 1280, "height": 984 }, "position": "Right",  "rect": { "x": -30,   "y": -101.6, "width": 20,   "height": 787.2 } },
+    { "req": "REQ-LAY-002", "name": "左上に負の座標を持つ副ディスプレー", "workArea": { "x": -1280, "y": -200, "width": 1280, "height": 984 }, "position": "Left",   "rect": { "x": -1270, "y": -101.6, "width": 20,   "height": 787.2 } },
+    { "req": "REQ-LAY-002", "name": "左上に負の座標を持つ副ディスプレー", "workArea": { "x": -1280, "y": -200, "width": 1280, "height": 984 }, "position": "Top",    "rect": { "x": -1152, "y": -190,   "width": 1024, "height": 20 } },
+    { "req": "REQ-LAY-002", "name": "左上に負の座標を持つ副ディスプレー", "workArea": { "x": -1280, "y": -200, "width": 1280, "height": 984 }, "position": "Bottom", "rect": { "x": -1152, "y": 754,    "width": 1024, "height": 20 } },
+
+    { "req": "REQ-CFG-001", "name": "Mac 風（メニューバー 37・Dock 70）、細く全長・余白なし", "workArea": { "x": 0, "y": 37, "width": 1512, "height": 875 }, "position": "Top",    "appearance": { "barThickness": 8, "lengthRatio": 1.0, "edgeMargin": 0 }, "rect": { "x": 0,    "y": 37,  "width": 1512, "height": 8 } },
+    { "req": "REQ-CFG-001", "name": "Mac 風（メニューバー 37・Dock 70）、細く全長・余白なし", "workArea": { "x": 0, "y": 37, "width": 1512, "height": 875 }, "position": "Bottom", "appearance": { "barThickness": 8, "lengthRatio": 1.0, "edgeMargin": 0 }, "rect": { "x": 0,    "y": 904, "width": 1512, "height": 8 } },
+    { "req": "REQ-CFG-001", "name": "Mac 風（メニューバー 37・Dock 70）、細く全長・余白なし", "workArea": { "x": 0, "y": 37, "width": 1512, "height": 875 }, "position": "Left",   "appearance": { "barThickness": 8, "lengthRatio": 1.0, "edgeMargin": 0 }, "rect": { "x": 0,    "y": 37,  "width": 8,    "height": 875 } },
+    { "req": "REQ-CFG-001", "name": "Mac 風（メニューバー 37・Dock 70）、細く全長・余白なし", "workArea": { "x": 0, "y": 37, "width": 1512, "height": 875 }, "position": "Right",  "appearance": { "barThickness": 8, "lengthRatio": 1.0, "edgeMargin": 0 }, "rect": { "x": 1504, "y": 37,  "width": 8,    "height": 875 } },
+
+    { "req": "REQ-CFG-001", "name": "太く短く余白大", "workArea": { "x": 0, "y": 0, "width": 1000, "height": 800 }, "position": "Right", "appearance": { "barThickness": 40, "lengthRatio": 0.5, "edgeMargin": 200 }, "rect": { "x": 760, "y": 200, "width": 40,  "height": 400 } },
+    { "req": "REQ-CFG-001", "name": "太く短く余白大", "workArea": { "x": 0, "y": 0, "width": 1000, "height": 800 }, "position": "Top",   "appearance": { "barThickness": 40, "lengthRatio": 0.5, "edgeMargin": 200 }, "rect": { "x": 250, "y": 200, "width": 500, "height": 40 } },
+
+    { "req": "REQ-LAY-001", "name": "位置未指定は Right", "workArea": { "x": 0, "y": 0, "width": 1920, "height": 1040 }, "position": null, "rect": { "x": 1890, "y": 104, "width": 20, "height": 832 } }
+  ]
+}

@@ -10,6 +10,18 @@ RemMeter (formerly seekbar-like-timer) is a WPF desktop application for Windows 
 **Target**: Windows 10/11 only
 **Repository**: https://github.com/yokenzan/rem-meter
 
+## Specification-first (cross-platform rewrite in progress)
+
+RemMeter is being rewritten as two native implementations (Windows: C#, macOS: Swift) that share **no code** but share one specification. The `wpf/` directory is the legacy implementation and will be replaced; do not extend it.
+
+- `spec/specification.md` — normative functional spec. Every requirement has an ID (`REQ-XXX-000`) and a `- 検証:` line (`fixture` / `test` / `manual` / `spec-check`).
+- `spec/fixtures/*.json` — language-neutral test cases. Both platforms' test suites must load them. Expected values are hand-computed; never regenerate them from implementation output.
+- `spec/i18n/strings.json` — single source of all user-visible strings. Platform resource files are generated from it.
+- `spec/ui/<platform>.md` — informative per-platform UI notes (sizes, layout). UI may differ between platforms; functionality may not.
+- `tools/spec-check` — validates the above and reports per-platform coverage. Run it after touching `spec/`. `--require windows,macos` makes coverage gaps fatal.
+
+When changing behavior: update the spec and fixtures first, then both implementations.
+
 ## Common Development Commands
 
 All commands should be run from the `wpf/` directory:
